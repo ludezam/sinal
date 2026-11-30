@@ -1,0 +1,12 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <!-- Dark rounded tile and angled rabbit-ear antennae, echoing the site's CRT identity. -->
+    <path android:fillColor="#20262B" android:pathData="M8,0h32c4.4,0 8,3.6 8,8v32c0,4.4 -3.6,8 -8,8h-32c-4.4,0 -8,-3.6 -8,-8v-32c0,-4.4 3.6,-8 8,-8z" />
+    <path android:fillColor="#E6C99A" android:pathData="M20,13L12,5l2,-2 9,9zM28,13l8,-8 -2,-2 -9,9z" />
+    <path android:fillColor="#E6C99A" android:pathData="M7,17c0,-2.2 1.8,-4 4,-4h26c2.2,0 4,1.8 4,4v21c0,2.2 -1.8,4 -4,4h-26c-2.2,0 -4,-1.8 -4,-4z" />
+    <path android:fillColor="#25363A" android:pathData="M10,19c0,-1.1 0.9,-2 2,-2h21c1.1,0 2,0.9 2,2v15c0,1.1 -0.9,2 -2,2h-21c-1.1,0 -2,-0.9 -2,-2z" />
+    <path android:fillColor="#F3D27D" android:pathData="M14,21h5v2h-5zM13,23h2v4h-2zM18,23h2v8h-2zM15,27h5v2h-5zM18,31h2v2h-2z" />
+    <path android:fillColor="#F3D27D" android:pathData="M24,21h5v2h-5zM23,23h2v7h-2zM28,23h2v7h-2zM24,30h5v2h-5z" />
+    <path android:fillColor="#D88762" android:pathData="M37,20a2.5,2.5 0,1 0,0 5a2.5,2.5 0,1 0,0 -5M37,28a2.5,2.5 0,1 0,0 5a2.5,2.5 0,1 0,0 -5" />
+    <path android:fillColor="#E6C99A" android:pathData="M17,42h14v2h-14zM20,44h8v2h-8z" />
+</vector>
