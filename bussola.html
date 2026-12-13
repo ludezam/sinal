@@ -1,442 +1,56 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Bússola no Navegador</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-    }
-
-    body {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-family: Arial, sans-serif;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      gap: 20px;
-      padding: 20px;
-    }
-
-    #compass-container {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex: 1;
-      width: min(90vw, 90vh);
-      height: min(90vw, 90vh);
-      max-width: 400px;
-      max-height: 400px;
-    }
-
-#compass {
-  width: 100%;
-  height: 100%;
-  border: 6px solid #333;
-  border-radius: 50%;
-  position: relative;
-  background: radial-gradient(circle, #ffffff 0%, #e0e0e0 100%);
-  box-shadow:
-    inset 0 0 20px rgba(0,0,0,0.15),
-    0 5px 20px rgba(0,0,0,0.25);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.rose {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  transition: transform 0.1s ease-out;
-}
-
-.dir {
-  position: absolute;
-  font-weight: bold;
-  color: #222;
-  transform: translate(-50%, -50%);
-}
-
-.north {
-  top: 12px;
-  left: 50%;
-  color: #d60000;
-  font-size: 28px;
-}
-
-.ne {
-  top: 18%;
-  left: 82%;
-}
-
-.east {
-  top: 50%;
-  left: 95%;
-}
-
-.se {
-  top: 82%;
-  left: 82%;
-}
-
-.south {
-  top: 95%;
-  left: 50%;
-}
-
-.sw {
-  top: 82%;
-  left: 18%;
-}
-
-.west {
-  top: 50%;
-  left: 5%;
-}
-
-.nw {
-  top: 18%;
-  left: 18%;
-}
-
-/* Grupo do ponteiro */
-#needle {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-}
-
-/* Triângulo vermelho apontando para o norte */
-.needle-north {
-  position: absolute;
-  left: 50%;
-  top: 18px;
-  transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border-left: 14px solid transparent;
-  border-right: 14px solid transparent;
-  border-bottom: 105px solid #d60000;
-}
-
-/* Triângulo traseiro */
-.needle-south {
-  position: absolute;
-  left: 50%;
-  bottom: 18px;
-  transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border-left: 10px solid transparent;
-  border-right: 10px solid transparent;
-  border-top: 75px solid #444;
-}
-
-/* Centro */
-.center-dot {
-  position: absolute;
-  width: 20px;
-  height: 20px;
-  background: #222;
-  border: 4px solid white;
-  border-radius: 50%;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  box-shadow: 0 0 10px rgba(0,0,0,0.4);
-}
-
-    #controls {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 15px;
-      flex-shrink: 0;
-    }
-
-    #info {
-      font-size: 18px;
-      color: white;
-      min-height: 30px;
-      text-align: center;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
-    }
-
-    button {
-      padding: 12px 30px;
-      font-size: 16px;
-      cursor: pointer;
-      border: none;
-      background-color: #007bff;
-      color: white;
-      border-radius: 8px;
-      transition: background-color 0.3s, transform 0.1s;
-      font-weight: bold;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-    }
-
-    button:hover {
-      background-color: #0056b3;
-      transform: translateY(-2px);
-    }
-
-    button:active {
-      transform: translateY(0);
-    }
-
-    button:disabled {
-      background-color: #cccccc;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    button.active {
-      background-color: #d60000;
-    }
-
-    button.active:hover {
-      background-color: #a00000;
-    }
-
-    .status-indicator {
-      display: inline-block;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      margin-right: 8px;
-      background-color: #ccc;
-    }
-
-    .status-indicator.active {
-      background-color: #28a745;
-      animation: pulse 1.5s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% {
-        box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7);
-      }
-      50% {
-        box-shadow: 0 0 0 8px rgba(40, 167, 69, 0);
-      }
-    }
-
-    /* Responsividade */
-    @media (max-height: 600px) {
-      body {
-        gap: 10px;
-        padding: 10px;
-      }
-
-      #compass-container {
-        max-width: 300px;
-        max-height: 300px;
-      }
-
-      button {
-        padding: 10px 20px;
-        font-size: 14px;
-      }
-
-      #info {
-        font-size: 14px;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10151b">
+<title>Bússola · Sinal</title>
+<link rel="manifest" href="bussola/app.webmanifest">
+<link rel="apple-touch-icon" href="bussola/192.png">
+<link rel="icon" href="bussola/192.png">
+<link rel="stylesheet" href="bussola/style.css">
+<script defer src="bussola/heading.js"></script>
+<script defer src="bussola/app.js"></script>
 </head>
 <body>
-
-  <div id="compass-container">
-    <div id="compass">
-      <div class="rose">
-        <span class="dir north">N</span>
-        <span class="dir ne">NE</span>
-        <span class="dir east">L</span>
-        <span class="dir se">SE</span>
-        <span class="dir south">S</span>
-        <span class="dir sw">SO</span>
-        <span class="dir west">O</span>
-        <span class="dir nw">NO</span>
-      </div>
-
-      <div id="needle">
-        <div class="needle-north"></div>
-        <div class="needle-south"></div>
-        <div class="center-dot"></div>
-      </div>
-    </div>
-  </div>
-
-  <div id="controls">
-    <p id="info"><span class="status-indicator"></span>Clique no botão para ativar a bússola</p>
-    <button id="enable">Ativar</button>
-  </div>
-
-  <script>
-    const rose = document.querySelector('.rose');
-    const info = document.getElementById('info');
-    const statusIndicator = document.querySelector('.status-indicator');
-    const enableBtn = document.getElementById('enable');
-    let currentHeading = 0;
-    let isActive = false;
-    let compassListener = null;
-    
-    // Variáveis para suavização
-    const headingBuffer = [];
-    const BUFFER_SIZE = 5; // Quantidade de valores para média móvel
-    const JUMP_THRESHOLD = 45; // Limiar para detectar saltos (em graus)
-
-    enableBtn.addEventListener('click', () => {
-      if (isActive) {
-        stopCompass();
-      } else {
-        // Verifica suporte a DeviceOrientation
-        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-          DeviceOrientationEvent.requestPermission()
-            .then(response => {
-              if (response === 'granted') {
-                startCompass();
-              } else {
-                info.innerHTML = '<span class="status-indicator"></span>Permissão negada.';
-              }
-            }).catch(error => {
-              console.error('Erro ao solicitar permissão:', error);
-              info.innerHTML = '<span class="status-indicator"></span>Erro ao solicitar permissão.';
-            });
-        } else if (typeof DeviceOrientationEvent !== 'undefined') {
-          // Fallback para dispositivos que não requerem permissão
-          startCompass();
-        } else {
-          info.innerHTML = '<span class="status-indicator"></span>Sensor de orientação não suportado neste dispositivo.';
-          enableBtn.disabled = true;
-        }
-      }
-    });
-
-    /**
-     * Normaliza ângulo para 0-360
-     */
-    function normalizeAngle(angle) {
-      return ((angle % 360) + 360) % 360;
-    }
-
-    /**
-     * Calcula a diferença angular mais curta entre dois ângulos
-     * Lida corretamente com o wrap-around em 0/360
-     */
-    function angleDifference(angle1, angle2) {
-      let diff = angle2 - angle1;
-      
-      if (diff > 180) {
-        diff -= 360;
-      } else if (diff < -180) {
-        diff += 360;
-      }
-      
-      return diff;
-    }
-
-    /**
-     * Suaviza o valor do heading usando média móvel com detecção de saltos
-     */
-    function smoothHeading(newHeading) {
-      // Se o buffer está vazio, inicializa com o novo valor
-      if (headingBuffer.length === 0) {
-        headingBuffer.push(newHeading);
-        return newHeading;
-      }
-
-      const lastHeading = headingBuffer[headingBuffer.length - 1];
-      const diff = angleDifference(lastHeading, newHeading);
-
-      // Se o salto é muito grande, pode ser um wrap-around ou interferência
-      // Neste caso, ajusta o novo valor para evitar saltos abruptos
-      let adjustedHeading = newHeading;
-      
-      if (Math.abs(diff) > JUMP_THRESHOLD) {
-        // Se é um salto suspeito, tenta corrigir usando wrap-around
-        if (diff > 180) {
-          adjustedHeading = lastHeading + diff - 360;
-        } else if (diff < -180) {
-          adjustedHeading = lastHeading + diff + 360;
-        } else {
-          // Salto muito grande que não é wrap-around, ignora este valor
-          console.warn(`Salto detectado: ${lastHeading}° → ${newHeading}° (diferença: ${diff}°)`);
-          return lastHeading;
-        }
-      }
-
-      // Adiciona ao buffer
-      headingBuffer.push(adjustedHeading);
-      
-      // Mantém o buffer no tamanho máximo
-      if (headingBuffer.length > BUFFER_SIZE) {
-        headingBuffer.shift();
-      }
-
-      // Calcula a média
-      const average = headingBuffer.reduce((sum, val) => sum + val, 0) / headingBuffer.length;
-      
-      return normalizeAngle(average);
-    }
-
-    function startCompass() {
-      isActive = true;
-      headingBuffer.length = 0; // Limpa o buffer
-      enableBtn.textContent = 'Desativar';
-      enableBtn.classList.add('active');
-      statusIndicator.classList.add('active');
-      info.innerHTML = '<span class="status-indicator active"></span>Bússola ativa - Direção: 0°';
-      
-      // Define a função de listener para poder remover depois
-      compassListener = (e) => {
-        let alpha = e.alpha; // Rotação em torno do eixo Z (0-360°)
-        
-        if (alpha !== null && alpha !== undefined) {
-          // Suaviza o heading para evitar saltos abruptos
-          const smoothedHeading = smoothHeading(alpha);
-          currentHeading = smoothedHeading;
-          
-          // O ponteiro fica fixo apontando para o norte
-          // A rosa dos ventos rotaciona para que o "N" sempre aponte para o norte geográfico
-          rose.style.transform = `rotate(${-smoothedHeading}deg)`;
-          info.innerHTML = `<span class="status-indicator active"></span>Bússola ativa - Direção: ${Math.round(smoothedHeading)}°`;
-        } else {
-          info.innerHTML = '<span class="status-indicator"></span>Sensor indisponível neste aparelho.';
-        }
-      };
-      
-      window.addEventListener('deviceorientation', compassListener, true);
-    }
-
-    function stopCompass() {
-      isActive = false;
-      headingBuffer.length = 0; // Limpa o buffer
-      enableBtn.textContent = 'Ativar';
-      enableBtn.classList.remove('active');
-      statusIndicator.classList.remove('active');
-      
-      // Remove o event listener
-      if (compassListener) {
-        window.removeEventListener('deviceorientation', compassListener, true);
-        compassListener = null;
-      }
-      
-      // Reseta a rosa dos ventos
-      rose.style.transform = 'rotate(0deg)';
-      info.innerHTML = '<span class="status-indicator"></span>Bússola desativada - Clique para ativar';
-    }
-  </script>
-</body>
-</html>
+<main>
+<header><strong><span>◈</span> Bússola</strong>
+<div><button id="full" aria-label="Tela cheia" hidden>⛶</button>
+<button id="settings" aria-label="Configurações">⚙</button></div></header>
+<section>
+<div class="dial" aria-hidden="true">
+<svg viewBox="-180 -180 360 360">
+<g id="rose"></g>
+<path fill="currentColor" d="M-8 -179H8L0 -165Z"/>
+<path fill="var(--accent)" d="M0 -103L-14 0H14Z"/>
+<path fill="var(--muted)" d="M0 103L-14 0H14Z"/>
+<path fill="#0003" d="M0 -103L14 0L0 103Z"/>
+<circle r="10" fill="var(--bg)" stroke="currentColor" stroke-width="3"/>
+</svg>
+</div>
+<div class="reading"><b id="degrees">—°</b>
+<div id="direction">Sem leitura</div>
+<p id="status" role="status">Mantenha o celular na horizontal, com a tela para cima.</p>
+<p id="quality"></p></div>
+</section>
+<div class="actions"><button id="start">Ativar bússola</button>
+<button id="lock" disabled>Fixar rumo</button></div>
+<p id="target" hidden></p>
+<details><summary>Localização e altitude</summary>
+<p id="position">O GPS é opcional. A localização fica apenas nesta tela.</p>
+<button id="gps">Usar GPS</button></details>
+<details><summary>Como calibrar</summary>
+<p>Afaste-se de ímãs e objetos metálicos. Mova o aparelho em forma de oito algumas vezes e volte a deixá-lo plano. A direção corresponde ao topo da tela. A referência depende do sensor e pode diferir do norte geográfico.</p></details>
+</main>
+<dialog id="panel">
+<header><strong>Configurações</strong><button id="close" aria-label="Fechar">×</button></header>
+<label>Tema <select id="theme"><option value="dark">Escuro</option><option value="light">Claro</option><option value="night">Noturno</option></select></label>
+<label>Suavizar movimento <input type="checkbox" id="smooth" checked></label>
+<label>Manter tela ligada enquanto ativa <input type="checkbox" id="awake"></label>
+<p id="wakeMessage" role="status"></p>
+<h3>Instalar Bússola</h3>
+<p>Se disponível, use “Instalar aplicativo” no menu do navegador ou “Compartilhar → Adicionar à Tela de Início” no iPhone.</p>
+<button id="install" hidden>Instalar</button>
+<p id="offline">Verificando acesso offline…</p>
+</dialog>
+</body></html>

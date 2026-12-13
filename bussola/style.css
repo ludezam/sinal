@@ -1,0 +1,39 @@
+* {box-sizing:border-box}
+:root {color-scheme:dark;--bg:#10151b;--card:#1b222b;--ink:#f3f6fa;--muted:#a6b4c5;--accent:#ff655c;--line:#303b48}
+:root[data-theme=light] {color-scheme:light;--bg:#f3f5f8;--card:white;--ink:#142030;--muted:#526276;--accent:#c72b27;--line:#d5dce5}
+:root[data-theme=night] {--bg:#090202;--card:#1c0909;--ink:#ff9580;--muted:#d57866;--accent:#ff5743;--line:#522121}
+body {margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main {max-width:510px;margin:auto;padding:16px}
+header,label,.actions,section {display:flex;align-items:center;justify-content:space-between;gap:10px}
+strong {font-size:21px;letter-spacing:-.5px}
+span,#direction,#target {color:var(--accent)}
+button,select {font:inherit;font-weight:600;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-height:46px;cursor:pointer}
+button:disabled {opacity:.48;cursor:default}
+button:active {transform:scale(.97)}
+header button {font-size:23px;padding:4px;width:46px}
+section {flex-direction:column;text-align:center;margin:20px 0}
+.dial {width:min(100%,43vh,400px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--bg) 40%,var(--card));box-shadow:0 0 0 1px var(--line),0 10px 32px #0002}
+svg {width:100%;display:block}
+text {font:bold 18px system-ui;fill:currentColor;text-anchor:middle;dominant-baseline:central}
+#degrees {font-size:clamp(48px,8vh,74px);letter-spacing:-3px;line-height:1.1;font-variant-numeric:tabular-nums}
+#direction {font-size:21px;font-weight:600}
+p {color:var(--muted);font-size:14px;margin:8px 0;overflow-wrap:anywhere}
+p:empty {display:none}
+#quality {font-size:13px}
+.actions button {flex:1;padding:12px 4px}
+#start {background:var(--ink);color:var(--bg)}
+#target {text-align:center;font-weight:600}
+details,label {border-top:1px solid var(--line);padding:14px 0}
+details:first-of-type {margin-top:22px}
+summary {cursor:pointer;font-weight:500}
+dialog {width:min(94vw,420px);border:1px solid var(--line);border-radius:22px;background:var(--bg);color:inherit;padding:20px}
+dialog header {margin-bottom:18px}
+dialog::backdrop {background:#0009}
+input {width:22px;height:22px;accent-color:var(--accent)}
+@media (orientation:landscape) and (min-width:560px) {
+ main {max-width:800px}
+ section {flex-direction:row;justify-content:space-evenly;margin:12px 0}
+ .dial {width:min(45%,max(180px,58vh))}
+ .reading {width:48%}
+}
+@media (prefers-reduced-motion:reduce) {button:active {transform:none}}
