@@ -24,7 +24,7 @@ final class TouchMap {
   if(py>=626||(page!=0&&py>=584)||py<140)return BACK;
   if(page==4)return py>=506&&py<=584&&px>=675&&px<=1080?1:py>=506&&py<=584?0:NONE;
   int first=page==1?selected/10*10:0;
-  int count=page==0?14:page==1?10:4;
+  int count=page==0?15:page==1?10:4;
   for(int i=first;i<first+count;i++)
    if(px>=x(page,i)&&px<x(page,i)+width(page)&&py>=y(page,i)&&py<y(page,i)+height(page))return i;
   return NONE;

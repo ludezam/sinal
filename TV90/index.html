@@ -21,6 +21,7 @@
   <canvas width="1672" height="941"></canvas>
   <div id="glass">
    <div id="video" hidden><div id="player"></div></div>
+   <canvas id="snow" width="192" height="108" hidden aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2"></canvas>
    <div id="test">
     <div class="bars"></div>
     <div class="identity"><small>TRANSMISSÃO • BRASIL</small><strong>TV Retrô <em>LDZ</em></strong>
@@ -44,7 +45,8 @@
 </section>
 </main>
 <dialog id="panel"><header><div class="bars"></div><h2></h2><button id="close" aria-label="Fechar">✕</button></header><div id="body"></div></dialog>
-<script src="web.js"></script>
+<script src="assets/snow.js"></script>
+<script src="web.js?v=snow1"></script>
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn);
 </script>

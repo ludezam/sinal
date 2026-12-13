@@ -57,7 +57,7 @@ class Panel extends View {
  String[] entries(){
   if(page==1)return a.names;
   if(page==2)return new String[]{"1980   Madeira","1990   Grafite","2000   Prata","2020+   Titânio"};
-  return new String[]{"Canais","Aparelho","Tela cheia","Imagem","Controle pelo celular","Relógio","Ajuda","Ambiente","Pausa / Ao vivo","Desligar","Zapping inteligente","Minha grade","Recarregar","Voltar à TV"};
+  return new String[]{"Canais","Aparelho","Tela cheia","Imagem","Controle pelo celular","Relógio","Ajuda","Ambiente","Pausa / Ao vivo","Desligar","Zapping inteligente","Minha grade","Recarregar","Voltar à TV","Atualizações"};
  }
  void select(){
   if(page==4){if(index==1){a.remote.forget();close();a.display("Celular esquecido");}else back();return;}
@@ -77,7 +77,7 @@ class Panel extends View {
     a.player.evaluateJavascript("schedule.setEnabled("+a.zap+")",null);a.tune(a.ch);break;
    case 11:a.choose();break;
    case 12:a.load();break;
-   case 13:break;
+   case 13:break; case 14:Updates.check(a,true);break;
    case 8:a.command("play");break;
    case 9:a.command("off");
   }
@@ -92,7 +92,14 @@ class Panel extends View {
    if(k==20||k==22||k==166)index++;
    index=(index+a.names.length)%a.names.length;invalidate();return;
   }
-  int step=page==0?2:1;
+  if(page==0){
+   if(k==19)index=index<2?14:index-2;
+   if(k==20)index=index==14?0:Math.min(14,index+2);
+   if(k==21)index&=~1;
+   if(k==22&&index<14)index|=1;
+   invalidate();return;
+  }
+  int step=1;
   if(k==19)index-=step;
   if(k==20)index+=step;
   if(page<=1&&k==21)index&=~1;
@@ -151,11 +158,11 @@ class Panel extends View {
    }
   }else{
    String[] labels=entries();
-   String[] desc={"CH "+a.number(a.ch+1),a.years[a.model],a.full?"Sim":"Não",a.fill?"Preencher":"Original","QR Code",a.clock?"Ligado":"Desligado","Teclas",a.interior?"Interior":"Preto","▶ II","Espera",a.zap?"60 s":"Não","CH 20","Player","OK"};
+   String[] desc={"CH "+a.number(a.ch+1),a.years[a.model],a.full?"Sim":"Não",a.fill?"Preencher":"Original","QR Code",a.clock?"Ligado":"Desligado","Teclas",a.interior?"Interior":"Preto","▶ II","Espera",a.zap?"60 s":"Não","CH 20","Player","OK","v"+Updates.version(a)};
    int first=page==1?index/10*10:0;
-   for(int i=first;i<Math.min(labels.length,first+(page==1?10:14));i++){
+   for(int i=first;i<Math.min(labels.length,first+(page==1?10:15));i++){
     boolean focus=i==index;
-    int x=205+(page==1?(i-first)/5*442:page==0?i%2*442:0),y=160+(page==1?i%5:page==0?i/2:i)*(page==0?62:80),w=page<=1?428:870;
+    int x=205+(page==1?(i-first)/5*442:page==0?i%2*442:0),y=160+(page==1?i%5:page==0?i/2:i)*(page==0?56:80),w=page<=1?428:870;
     if(a.mobile){
      x=TouchMap.x(page,i);y=TouchMap.y(page,i);w=TouchMap.width(page);
      tile(c,x,y,w,TouchMap.height(page),11,focus?gold:0xff232c28);
@@ -168,7 +175,7 @@ class Panel extends View {
      }
      continue;
     }
-    tile(c,x,y,w,page==0?55:66,11,focus?gold:0xff232c28);
+    tile(c,x,y,w,page==0?51:66,11,focus?gold:0xff232c28);
     tile(c,x+14,y+(page==0?12:17),5,30,2,focus?ink:0xff58876d);
     text(c,labels[i],x+33,y+(page==0?36:41),page==1?22:23,focus?ink:paper,false);
     String tag=page==0?desc[i]:page==1?"CH "+a.number(i+1):"";

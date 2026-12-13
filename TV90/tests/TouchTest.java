@@ -9,7 +9,7 @@ class TouchTest {
   for(int[] dim:new int[][]{{1280,720},{1920,1080},{2400,1080},{2340,1080},{1600,720},{1024,768}}){
    int w=dim[0],h=dim[1];
    for(int page=0;page<3;page++){
-    for(int i=0;i<(page==0?14:page==1?20:4);i++){
+    for(int i=0;i<(page==0?15:page==1?20:4);i++){
      int x=TouchMap.x(page,i),y=TouchMap.y(page,i);
      for(int d:new int[]{3,50,97})check(page,i/10*10,w,h,x+TouchMap.width(page)*d/100,y+TouchMap.height(page)*d/100,i);
     }

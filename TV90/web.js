@@ -122,7 +122,7 @@ function scheduler(storage,enabled){
   if(!on||!ready)return;
   const v=schedule.enter(cfg.ch,Math.floor(Date.now()/1000),skip);
   paused=false;el('play').textContent='Pausar';statusLine(v.title);
-  player.loadVideoById({videoId:v.id,startSeconds:v.start});
+  snow.start();player.loadVideoById({videoId:v.id,startSeconds:v.start});
   timer=setTimeout(()=>tune(cfg.ch),v.left*1000+100);
  }
  function power(){
@@ -130,11 +130,11 @@ function scheduler(storage,enabled){
   on=!on;document.body.classList.toggle('on',on);
   el('video').hidden=!on;el('test').hidden=on;el('play').disabled=!on;
   if(on){errors=0;tune(cfg.ch);player.playVideo()}
-  else{clearTimeout(timer);player.stopVideo();station();if(document.body.classList.contains('cinema'))wide()}
+  else{clearTimeout(timer);snow.stop();player.stopVideo();station();if(document.body.classList.contains('cinema'))wide()}
  }
  function play(){
   if(!on)return;
-  if(player.getPlayerState()===1){paused=true;clearTimeout(timer);player.pauseVideo();el('play').textContent='Ao vivo'}
+  if(player.getPlayerState()===1){snow.stop();paused=true;clearTimeout(timer);player.pauseVideo();el('play').textContent='Ao vivo'}
   else if(paused)tune(cfg.ch);else player.playVideo()
  }
  function wide(){
@@ -203,8 +203,8 @@ function scheduler(storage,enabled){
  window.onYouTubeIframeAPIReady=()=>{
   player=new YT.Player('player',{width:'100%',height:'100%',playerVars:{origin:location.origin,playsinline:1,rel:0,controls:1},events:{
    onReady:()=>{ready=true;el('start').disabled=false;el('start').textContent='⏻  Ligar TV';el('start').onclick=power;station()},
-   onAutoplayBlocked:()=>{statusLine('Pressione reproduzir no vídeo');el('play').textContent='Assistir'},
-   onStateChange:e=>{if(!on)return;if(e.data===1){errors=0;el('play').textContent='Pausar'}if(e.data===2)el('play').textContent='Ao vivo'},
+   onAutoplayBlocked:()=>{snow.stop();statusLine('Pressione reproduzir no vídeo');el('play').textContent='Assistir'},
+   onStateChange:e=>{if(!on)return;if(e.data===1){snow.stop();errors=0;el('play').textContent='Pausar'}if(e.data===2)el('play').textContent='Ao vivo'},
    onError:()=>{if(!on)return;clearTimeout(timer);statusLine('Vídeo indisponível. Sintonizando outro…');timer=setTimeout(()=>tune(cfg.ch,true),++errors>3?20000:2000)}
   }});
  };

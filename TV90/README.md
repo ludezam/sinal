@@ -1,4 +1,10 @@
-# TV Retrô LDZ · 0.6
+# TV Retrô LDZ · 0.7
+
+[Assistir no navegador ou instalar o PWA](https://ludezam.github.io/sinal/TV90/)
+
+As três versões mostram chuvisco durante a sintonia. No Android, use **Menu → Atualizações** para consultar o GitHub a qualquer momento. A consulta automática ocorre ao abrir ou retomar o app, com intervalo de seis horas após cada consulta bem-sucedida. Se o arquivo mudou, o app baixa o APK correspondente, confere a integridade, o pacote, a assinatura e o código de versão. O usuário confirma a instalação pelo Android.
+
+Para publicar uma atualização, aumente o versionCode e o versionName em compilar.ps1, compile os dois APKs com a mesma chave e substitua os arquivos acima e a cópia app-debug.apk. A consulta usa os APKs da branch main diretamente. Mantenha a chave de assinatura fora do repositório.
 
 [Baixar para Android TV / Google TV](https://raw.githubusercontent.com/ludezam/sinal/main/TV90/TV90.apk) · [Baixar para celular Android](https://raw.githubusercontent.com/ludezam/sinal/main/TV90/TV-Retro-LDZ-Celular.apk)
 

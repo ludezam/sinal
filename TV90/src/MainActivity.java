@@ -23,6 +23,14 @@ public class MainActivity extends Activity {
  int model,ch;
  boolean full,clock,standby,mobile; long minute=-1; volatile boolean active;
  AlertDialog dialog;
+ boolean checking,notifyCheck;
+ protected void onActivityResult(int request,int result,Intent data){
+  super.onActivityResult(request,result,data);
+  if(request==771&&Build.VERSION.SDK_INT>=26){
+   if(getPackageManager().canRequestPackageInstalls())Updates.install(this);
+   else Updates.info(this,"Instalação cancelada. Você pode tentar novamente pelo menu.");
+  }
+ }
  String grade;
  final int[][] bounds={{43,1358,178,94,901,706},{191,1238,288,68,864,670},{130,1319,265,77,913,696},{0,1380,20,48,1338,753}};
  String[] names; boolean zap; int pending=-1; String picks;
@@ -82,7 +90,7 @@ public class MainActivity extends Activity {
   }
  }
  void load(){
-  player.loadDataWithBaseURL("https://"+getPackageName()+"/",asset("player.html").replace("/*GRADE*/",grade.replace("/*PICKS*/",picks)).replace("/*ZAP*/",""+zap).replace("/*CHANNEL*/",""+ch),"text/html","UTF-8",null);
+  player.loadDataWithBaseURL("https://"+getPackageName()+"/",asset("player.html").replace("/*SNOW*/",asset("snow.js")).replace("/*GRADE*/",grade.replace("/*PICKS*/",picks)).replace("/*ZAP*/",""+zap).replace("/*CHANNEL*/",""+ch),"text/html","UTF-8",null);
  }
  void place(View v,int x,int y,int w,int h){
   FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(w,h);p.leftMargin=x;p.topMargin=y;v.setLayoutParams(p);
@@ -261,7 +269,7 @@ public class MainActivity extends Activity {
   return true;
  }
  public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(focus)getWindow().getDecorView().setSystemUiVisibility(5894);}
- protected void onResume(){super.onResume();active=true;remote.resume();lastLevel=level();root.post(watch);player.onResume();if(root.getWidth()>0&&!standby){tune(ch);if(panel.page==4)pair();}}
+ protected void onResume(){super.onResume();active=true;remote.resume();lastLevel=level();root.post(watch);player.onResume();Updates.check(this,false);if(root.getWidth()>0&&!standby){tune(ch);if(panel.page==4)pair();}}
  protected void onPause(){active=false;pending=-1;root.removeCallbacks(commit);root.removeCallbacks(watch);player.evaluateJavascript("if(ready)player.pauseVideo()",null);player.onPause();remote.stop();super.onPause();}
  protected void onDestroy(){remote.stop();box.removeAllViews();player.destroy();super.onDestroy();}
 }
