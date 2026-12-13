@@ -1,0 +1,75 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV Retrô LDZ</title>
+<style>
+body{background:#090a0c;color:wheat;text-align:center;font:16px system-ui;margin:0}form{padding-top:24vh}
+input,button,select{font:inherit;border:0;padding:12px;border-radius:12px;touch-action:manipulation}
+button{background:wheat;color:#171719}main{padding:8px}#pad{position:relative;display:inline-block;height:72vh;height:72dvh}
+img{height:100%;display:block}#pad button{position:absolute;background:transparent;padding:0}#pad button:active{background:#ffffff66}
+select{max-width:42vw;background:#f5deb3;color:#171719}footer button{margin:3px;font-size:14px}p{margin:5px;font-size:14px}
+</style>
+<dialog style="background:#17201c;color:wheat;max-width:78vw;border:2px solid tan;border-radius:16px;text-align:left;line-height:1.5">
+<h2>TV Retrô LDZ</h2>
+<b>Canais ou CH</b> — Escolha um canal ou passe ao próximo. No 2020+, use CH ou as setas verticais. Esquerda troca o aparelho e direita alterna a tela cheia.<br>
+<b>VOL · Mudo</b> — Ajuste o volume da TV.<br>
+<b>OK</b> — Mostre o canal e a hora.<br>
+<b>Aparelho</b> — Alterne entre os quatro modelos.<br>
+<b>Tela cheia</b> — Oculte ou restaure a moldura.<br>
+<b>Pausa / Ao vivo</b> — Pause ou volte à programação atual.<br>
+<b>Botão vermelho</b> — Desligue ou ligue a TV virtual. O aplicativo continua aberto.<br>
+<p>As demais teclas ilustradas são decorativas. O pareamento fica salvo neste navegador. Para revogar, escolha Esquecer celular na TV.</p>
+<button onclick="this.parentNode.close()">Voltar</button></dialog>
+<form><h2>TV Retrô LDZ</h2><input aria-label="Código" inputmode="numeric" placeholder="Código da TV" maxlength="4" pattern="[0-9]{4}" required size="10"> <button>Parear</button></form>
+<main hidden><div id="pad"><img alt="Controle remoto"></div><footer><select aria-label="Canais" id="channels"><option value="">Canais</option></select><button data-k="model">Aparelho</button><button data-k="full">Tela cheia</button><button data-k="play">Pausa / Ao vivo</button><button onclick="document.querySelector('dialog').showModal()">Ajuda</button></footer></main><p></p>
+<script>
+const $=s=>document.querySelector(s),pad=$('#pad'),msg=$('p');
+const names=/*NAMES*/;
+names.forEach((name,i)=>$('#channels').add(new Option(String(i+1).padStart(2,'0')+' · '+name,i+1)));
+$('#channels').onchange=e=>{if(e.target.value)send(e.target.value);e.target.value=''};
+let token=localStorage.ldz||'',model=-1;
+function draw(m){
+ if(m===model){msg.textContent='Conectado • '+[1980,1990,2000,'2020+'][m];return}model=m;
+ pad.querySelectorAll('button').forEach(b=>b.remove());$('img').src='/'+m+'.png';
+ function key(k,x,y,w,h,label){
+  const b=document.createElement('button');b.dataset.k=k;b.ariaLabel=label||k;
+  b.style.cssText='left:'+(x-w/2)+'%;top:'+(y-h/2)+'%;width:'+w+'%;height:'+h+'%';pad.append(b)
+ }
+ if(m===3){
+  key('off',50,10.7,38,11,'Desligar');
+  key('up',50,21.5,38,7,'Canal seguinte');key('down',50,39,38,7,'Canal anterior');
+  key('model',21,30,23,12,'Aparelho');key('full',79,30,23,12,'Tela cheia');
+  key('info',50,30,34,11,'Informações');
+  key('plus',27,49,32,10,'Aumentar volume');key('minus',27,61,32,10,'Diminuir volume');
+  key('up',73,49,32,10,'Próximo canal');key('down',73,61,32,10,'Canal anterior');
+  key('mute',27,73,34,10,'Mudo');key('play',73,73,34,10,'Pausa ou ao vivo');
+  msg.textContent='2020+ • CH para mudar de canal';return
+ }
+ key('off',50,7,34,9,'Desligar');
+ let [y,step,v,ok]=[[14.7,6.1,43.7,60.5],[15,5.7,50,50],[14,5.3,63,47]][m];
+ for(let i=0;i<9;i++)key(i+1,22+28*(i%3),y+Math.floor(i/3)*step,27,step,'Canal '+(i+1));
+ for(let i=0;i<2;i++){
+  key(i?'minus':'plus',m===0?30:22,v+(i?4:-4),26,8,i?'Diminuir volume':'Aumentar volume');
+  key(i?'down':'up',m===0?70:78,v+(i?4:-4),26,8,i?'Canal anterior':'Próximo canal')
+ }
+ key('info',50,ok,24,7,'Informações');
+ key('up',50,ok-7,23,6);key('down',50,ok+7,23,6);
+ key('mute',[75,50,22][m],[74,65,35][m],23,6,'Mudo');
+ msg.textContent='Canais 01 a 20 • '+[1980,1990,2000][m]
+}
+async function send(k,code=token){
+ try{
+ const r=await fetch('/'+k,{method:'POST',headers:{'X-LDZ':code}});if(!r.ok)throw Error();const v=await r.text();
+ if(v==='denied'){if(code!==token&&k!=='pair')return;token='';localStorage.removeItem('ldz');$('form').hidden=false;$('main').hidden=true;msg.textContent='Abra o pareamento novamente na TV.';return}
+ if(k==='pair'){if(!/^[0-9a-f-]{36}$/.test(v))throw Error();localStorage.ldz=token=v;return send('state')}
+ $('form').hidden=true;$('main').hidden=false;draw(+v);
+ if(k==='model')setTimeout(()=>send('state'),400)
+ }catch{msg.textContent='Confira a conexão com a TV.'}
+}
+$('form').onsubmit=e=>{e.preventDefault();send('pair',$('input').value)};
+$('main').onclick=e=>{if(e.target.dataset.k)send(e.target.dataset.k)};
+if(location.hash){const code=location.hash.slice(1);history.replaceState(null,'','/');send('pair',code)}else if(token)send('state');
+setInterval(()=>{if(token&&!document.hidden)send('state')},5000);
+</script></html>
+
+
+
+

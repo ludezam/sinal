@@ -1,0 +1,38 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;background:black;color:#b5fc71;font:16px sans-serif;text-align:center}iframe{width:100%;height:100%;position:absolute;inset:0;border:none}p{margin-top:20%}</style>
+<p id="msg">Sintonizando…</p><div id="player"></div>
+<script>
+/*GRADE*/
+let channel=/*CHANNEL*/, player, ready=false, timer, paused=false;
+const schedule=scheduler(window.localStorage,/*ZAP*/);let failures=0;
+function tune(i,skip=false){ if(i!==channel)failures=0;
+ channel=i;paused=false;clearTimeout(timer);
+ if(!ready)return;
+ const v=schedule.enter(channel,Math.floor(Date.now()/1000),skip);
+ player.loadVideoById({videoId:v.id,startSeconds:v.start});
+ timer=setTimeout(()=>tune(channel),v.left*1000+100);
+}
+function captionsOff(){
+ if(!ready)return;
+ try{player.setOption('captions','track',{})}catch(e){}
+ if(typeof player.unloadModule==='function'){
+  try{player.unloadModule('captions')}catch(e){}
+ }
+}
+function toggle(){
+ if(!ready)return;
+ if(player.getPlayerState()===1){paused=true;clearTimeout(timer);player.pauseVideo()}
+ else if(paused)tune(channel);
+ else player.playVideo();
+}
+function onYouTubeIframeAPIReady(){
+ player=new YT.Player('player',{width:'100%',height:'100%',
+ playerVars:{playsinline:1,controls:0,cc_load_policy:0,rel:0,iv_load_policy:3,fs:0,origin:location.origin},
+ events:{onApiChange:()=>{if(ready&&player.getOptions().includes('captions'))captionsOff()},onReady:()=>{ready=true;tune(channel)},onStateChange:e=>{if(e.data===1){failures=0;captionsOff();setTimeout(captionsOff,900)}},onError:()=>{clearTimeout(timer);timer=setTimeout(()=>tune(channel,true),++failures>3?30000:1800)}}});
+}
+setTimeout(()=>{if(!ready)document.getElementById('msg').textContent='Confira a internet. Use Voltar para abrir o menu.'},15000)
+</script><script src="https://www.youtube.com/iframe_api"></script></html>
+
+
+
+
