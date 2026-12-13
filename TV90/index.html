@@ -6,8 +6,13 @@
 <meta name="theme-color" content="#141511">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>TV Retrô LDZ • Sinal</title>
-<link rel="icon" href="res/drawable/tubo.png">
-<link rel="stylesheet" href="web.css">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./res/drawable/tubo.png">
+<meta name="apple-mobile-web-app-title" content="TV Retrô LDZ">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="web.css?v=2">
 </head>
 <body>
 <main>
@@ -40,4 +45,7 @@
 </main>
 <dialog id="panel"><header><div class="bars"></div><h2></h2><button id="close" aria-label="Fechar">✕</button></header><div id="body"></div></dialog>
 <script src="web.js"></script>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn);
+</script>
 </body></html>

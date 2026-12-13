@@ -53,3 +53,12 @@ p{line-height:1.5;color:#ddd7c9}
 @media(max-width:1050px){#deck{flex-direction:column;gap:8px;padding:10px}.display{width:100%;flex:auto;max-width:700px}#set{width:min(100%,calc((100dvh - 134px)*1.777))}}
 @media(max-width:700px) and (orientation:portrait){main{display:flex;flex-direction:column;justify-content:center}#room{height:56.3vw}#set{width:100%}#deck{padding:18px 12px;gap:15px}nav{display:grid;grid-template-columns:repeat(3,1fr);width:100%}nav button{padding:14px 5px}#menu{grid-column:span 3}.grid{grid-template-columns:1fr}.display{padding:10px}dialog{padding:0 12px 14px}.cinema #deck{padding:6px}.cinema .display{display:none}}
 @media(max-height:550px) and (orientation:landscape){#deck{flex-direction:row;padding:5px;gap:6px}.display{min-height:37px;padding:5px;flex:1}#station,.lamp{display:none}nav button,#power{font-size:12px;padding:10px 7px}b,time{font-size:14px}#set{width:min(100%,calc((100dvh - 52px)*1.777))}}
+
+html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0}
+main{min-height:0;height:100%;height:100dvh;overflow:hidden;touch-action:pinch-zoom;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+dialog{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
+@media(max-width:700px) and (orientation:portrait) and (max-height:620px){
+ #deck{padding:6px;gap:6px}nav button{padding:8px 4px}.display{padding:5px}
+ #room{min-height:0;container-type:size}#set{width:min(100%,177cqh)}
+}
