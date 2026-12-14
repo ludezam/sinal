@@ -61,7 +61,7 @@ class Remote {
   if(s!=server||!address.equals("http://"+host+"/"))return;
   String path=req[1],type="text/plain";byte[] bytes;
   if(req[0].equals("GET")&&path.equals("/")){
-   type="text/html";bytes=app.asset("remote.html").replace("/*NAMES*/",new org.json.JSONArray(Arrays.asList(app.names)).toString()).getBytes("UTF-8");
+   type="text/html";bytes=app.asset("remote.html").replace("/*NAMES*/",new org.json.JSONArray(Arrays.asList(app.names)).toString().replace("<","\\u003c")).getBytes("UTF-8");
   }else if(req[0].equals("GET")&&path.matches("/[0123].png")){
    int i=path.charAt(1)-48;
    try(InputStream file=app.getAssets().open(app.years[i]+".png")){
@@ -75,7 +75,7 @@ class Remote {
    if(path.equals("/pair")&&tries++<6&&System.currentTimeMillis()<expiry&&!pin.isEmpty()&&pin.equals(auth)){
     synchronized(this){if(s!=server||!pin.equals(auth))return;token=UUID.randomUUID().toString();pin="";res=token;app.prefs.edit().putString("paired",token).apply();}
     app.runOnUiThread(()->{if(app.panel.page==4)app.panel.close();app.display("Celular conectado");});
-   }else if(!token.isEmpty()&&token.equals(auth)&&path.matches("/(up|down|full|model|play|off|info|plus|minus|mute|state|[1-9]|1[0-9]|20)")){
+   }else if(!token.isEmpty()&&token.equals(auth)&&path.matches("/(up|down|full|model|play|off|info|plus|minus|mute|state|[0-9]{1,2})")){
     if(!path.equals("/state"))app.runOnUiThread(()->{if(s==server)app.command(path.substring(1));});
     res=""+model;
    }

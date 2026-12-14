@@ -31,9 +31,9 @@ public class MainActivity extends Activity {
    else Updates.info(this,"Instalação cancelada. Você pode tentar novamente pelo menu.");
   }
  }
- String grade;
+ String grade,catalog;int custom,gradeRequest;boolean fetching,manualGrade;
  final int[][] bounds={{43,1358,178,94,901,706},{191,1238,288,68,864,670},{130,1319,265,77,913,696},{0,1380,20,48,1338,753}};
- String[] names; boolean zap; int pending=-1; String picks;
+ volatile String[] names; boolean zap; int pending=-1; String picks;
  final String[] years={"1980","1990","2000","2020"};
  String asset(String name){
   try(InputStream in=getAssets().open(name);Scanner s=new Scanner(in,"UTF-8")){return s.useDelimiter("\\A").next();}
@@ -43,7 +43,6 @@ public class MainActivity extends Activity {
   super.onCreate(b);
   mobile=getPackageName().endsWith(".mobile");
   prefs=getPreferences(0);
-  names=asset("nomes.txt").trim().split("\n");
   zap=prefs.getBoolean("zap",true);
   picks=prefs.getString("picks","[0,2,5,10,12,15]");
   model=prefs.getInt("model",0); ch=prefs.getInt("ch",0);clock=prefs.getBoolean("clock",true);
@@ -79,7 +78,7 @@ public class MainActivity extends Activity {
    public boolean shouldOverrideUrlLoading(WebView w,String u){return true;}
    public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){return r.isForMainFrame();}
   });
-  grade=asset("grade.js").replace("/*CATALOG*/",asset("canais.json"));load();
+  Catalog.init(this);
   root.post(()->{layout();info();box.setScaleY(.01f);box.animate().scaleY(1).setDuration(340).start();});
   remote=new Remote(this);
   if(mobile){
@@ -90,7 +89,7 @@ public class MainActivity extends Activity {
   }
  }
  void load(){
-  player.loadDataWithBaseURL("https://"+getPackageName()+"/",asset("player.html").replace("/*SNOW*/",asset("snow.js")).replace("/*GRADE*/",grade.replace("/*PICKS*/",picks)).replace("/*ZAP*/",""+zap).replace("/*CHANNEL*/",""+ch),"text/html","UTF-8",null);
+  player.loadDataWithBaseURL("https://"+getPackageName()+"/",asset("player.html").replace("/*SNOW*/",asset("snow.js")).replace("/*GRADE*/",grade).replace("/*CATALOG*/",catalog).replace("/*PICKS*/",picks).replace("/*ZAP*/",""+zap).replace("/*CHANNEL*/",""+ch),"text/html","UTF-8",null);
  }
  void place(View v,int x,int y,int w,int h){
   FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(w,h);p.leftMargin=x;p.topMargin=y;v.setLayoutParams(p);
@@ -181,24 +180,24 @@ public class MainActivity extends Activity {
  void display(String t){panel.showInfo(t);}
  String number(int n){return String.format(Locale.ROOT,"%02d",n);}
  void info(){display(names[ch]);}
- final Runnable commit=()->{int n=pending;pending=-1;if(n>0&&n<=names.length)tune(n-1);};
+ final Runnable commit=()->{int n=pending;pending=-1;if(n>=0&&n<names.length)tune(n);};
  void digit(int n){
   root.removeCallbacks(commit);
   if(pending>=0){pending=pending*10+n;commit.run();return;}
   pending=n;
-  if(n>2)commit.run();else {display("CANAL "+n+"_");root.postDelayed(commit,1100);}
+  if(n*10>=names.length)commit.run();else {display("CANAL "+n+"_");root.postDelayed(commit,1100);}
  }
  void choose(){
-  String[] labels=Arrays.copyOf(names,19);
-  boolean[] selected=new boolean[19];
-  try{org.json.JSONArray arr=new org.json.JSONArray(picks);for(int i=0;i<arr.length();i++)selected[arr.getInt(i)]=true;}catch(Exception ignored){}
-  dialog=new AlertDialog.Builder(this).setTitle("Canal 20 • Minha programação")
+  String[] labels=new String[names.length-1];for(int i=0;i<labels.length;i++)labels[i]=names[i<custom?i:i+1];
+  boolean[] selected=new boolean[labels.length];
+  try{org.json.JSONArray arr=new org.json.JSONArray(picks);for(int i=0;i<arr.length();i++){int j=arr.getInt(i);selected[j<custom?j:j-1]=true;}}catch(Exception ignored){}
+  dialog=new AlertDialog.Builder(this).setTitle("Canal "+custom+" • Minha programação")
    .setMultiChoiceItems(labels,selected,(d,i,v)->selected[i]=v)
    .setNegativeButton("Cancelar",null).setPositiveButton("Salvar",(d,n)->{
-    ArrayList<Integer> rows=new ArrayList<>();for(int i=0;i<19;i++)if(selected[i])rows.add(i);
+    ArrayList<Integer> rows=new ArrayList<>();for(int i=0;i<labels.length;i++)if(selected[i])rows.add(i<custom?i:i+1);
     if(rows.isEmpty()){display("Selecione ao menos um canal");return;}
     picks=rows.toString();prefs.edit().putString("picks",picks).apply();
-    player.evaluateJavascript("mix("+picks+");schedule.resetMix()",null);tune(19);
+    player.evaluateJavascript("mix("+picks+");schedule.resetMix()",null);tune(custom);
    }).show();
  } void tune(int n){
   pending=-1;root.removeCallbacks(commit);ch=(n+names.length)%names.length;prefs.edit().putInt("ch",ch).apply();
@@ -246,7 +245,7 @@ public class MainActivity extends Activity {
     AudioManager am=(AudioManager)getSystemService(AUDIO_SERVICE);
     am.adjustStreamVolume(3,key.equals("mute")?101:key.equals("plus")?1:-1,0);
     panel.showVolume();break;
-   default:if(key.matches("[1-9]|1[0-9]|20"))tune(Integer.parseInt(key)-1);
+   default:if(key.matches("[0-9]{1,2}")&&Integer.parseInt(key)<names.length)tune(Integer.parseInt(key));
   }
  }
  public boolean dispatchKeyEvent(KeyEvent e){

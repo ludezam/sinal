@@ -30,7 +30,7 @@ class Panel extends View {
   float limit=Math.max(ViewConfiguration.get(getContext()).getScaledTouchSlop()*3,getHeight()*.09f);
   if(Math.max(Math.abs(dx),Math.abs(dy))>limit){
    if(a.standby)return true;
-   if(page==1){index=index<10?10:0;invalidate();}
+   if(page==1){index=((index/10+(dy>0||dx>0?-1:1)+(a.names.length+9)/10)%((a.names.length+9)/10))*10;invalidate();}
    else if(page<0)a.command(Math.abs(dy)>Math.abs(dx)?(dy<0?"up":"down"):(dx<0?"model":"full"));
    return true;
   }
@@ -43,7 +43,7 @@ class Panel extends View {
   if(page<0){a.menu();return true;}
   int hit=TouchMap.hit(page,index,downX,downY,getWidth(),getHeight());
   if(hit==TouchMap.BACK)back();
-  else if(hit==TouchMap.NEXT){index=index<10?10:0;invalidate();}
+  else if(hit==TouchMap.NEXT){index=(index/10+1)*10%((a.names.length+9)/10*10);invalidate();}
   else if(hit>=0&&hit<entries().length){index=hit;select();}
   return true;
  }
@@ -77,7 +77,11 @@ class Panel extends View {
     a.player.evaluateJavascript("schedule.setEnabled("+a.zap+")",null);a.tune(a.ch);break;
    case 11:a.choose();break;
    case 12:a.load();break;
-   case 13:break; case 14:Updates.check(a,true);break;
+   case 13:break; case 14:
+    a.dialog=new android.app.AlertDialog.Builder(a).setTitle("Atualizações • "+Updates.version(a))
+     .setItems(new String[]{"Atualizar programação","Verificar atualização do app"},(d,i)->{
+       if(i==0)Catalog.refresh(a,true);else Updates.check(a,true);
+     }).show();break;
    case 8:a.command("play");break;
    case 9:a.command("off");
   }
@@ -123,7 +127,7 @@ class Panel extends View {
   int[] stripes={0xfff3cb62,0xff5ed6cf,0xff81cd6b,0xffdb719e,0xffeb7046};
   for(int i=0;i<5;i++)tile(c,205+i*12,89,11,32,1,stripes[i]);
   text(c,"TV Retrô LDZ",281,119,34,paper,false);
-  text(c,new String[]{"MENU","CANAIS "+(index/10+1)+"/2","APARELHO","AJUDA","CONTROLE"}[page],851,116,24,gold,true);
+  text(c,new String[]{"MENU","CANAIS "+(index/10+1)+"/"+((a.names.length+9)/10),"APARELHO","AJUDA","CONTROLE"}[page],851,116,24,gold,true);
   tile(c,205,146,870,2,0,0xff544931);
   if(a.clock)text(c,time(),610,117,25,green,true);
   if(page==4){
@@ -142,14 +146,14 @@ class Panel extends View {
     text(c,j==0?"Voltar":"Esquecer celular",x+27,560,23,index==j?ink:paper,false);
    }
   }else if(page==3){
-   String[][] rows={{"↑  ↓   /   CH","Trocar de canal. Digite 01 a 20 para ir direto."},{"←   /   →","Trocar aparelho  /  alternar tela cheia."},{"OK   /   VOLTAR","Abrir o menu. Use as setas e confirme com OK."},{"VOL + / −","Ajustar o som da TV. Mudo liga ou corta o som."},{"PLAY / PAUSA","Pausar ou voltar ao ponto atual da grade."},{"IMAGEM","Original preserva bordas. Preencher amplia o vídeo."},{"CELULAR","Na mesma rede, abra Controle pelo celular e leia"},{"","o QR Code. No celular, OK mostra o canal e a hora."},{"ZAPPING","Após 60 s fora, volte para ver outro vídeo."}};
+   String[][] rows={{"↑  ↓   /   CH","Trocar de canal. Digite o número do canal."},{"←   /   →","Trocar aparelho  /  alternar tela cheia."},{"OK   /   VOLTAR","Abrir o menu. Use as setas e confirme com OK."},{"VOL + / −","Ajustar o som da TV. Mudo liga ou corta o som."},{"PLAY / PAUSA","Pausar ou voltar ao ponto atual da grade."},{"IMAGEM","Original preserva bordas. Preencher amplia o vídeo."},{"CELULAR","Na mesma rede, abra Controle pelo celular e leia"},{"","o QR Code. No celular, OK mostra o canal e a hora."},{"ZAPPING","Após 60 s fora, volte para ver outro vídeo."}};
    if(a.mobile)rows=new String[][]{
     {"TOQUE","Abra o menu ou toque em uma opção."},
     {"CIMA / BAIXO","Deslize para trocar de canal."},
     {"ESQUERDA","Deslize para trocar o modelo da TV."},
     {"DIREITA","Deslize para alternar a tela cheia."},
     {"CANAIS","Deslize na lista para mudar de página."},
-    {"MINHA GRADE","Escolha os programas do canal 20."},
+    {"MINHA GRADE","Selecione seus canais favoritos."},
     {"ZAPPING","Após 60 s fora, volte para ver outro vídeo."},
     {"DESLIGAR","Toque na tela para ligar a TV novamente."},
     {"CONTROLE","Use outro celular na mesma rede Wi-Fi."}};
@@ -158,7 +162,7 @@ class Panel extends View {
    }
   }else{
    String[] labels=entries();
-   String[] desc={"CH "+a.number(a.ch+1),a.years[a.model],a.full?"Sim":"Não",a.fill?"Preencher":"Original","QR Code",a.clock?"Ligado":"Desligado","Teclas",a.interior?"Interior":"Preto","▶ II","Espera",a.zap?"60 s":"Não","CH 20","Player","OK","v"+Updates.version(a)};
+   String[] desc={"CH "+a.number(a.ch),a.years[a.model],a.full?"Sim":"Não",a.fill?"Preencher":"Original","QR Code",a.clock?"Ligado":"Desligado","Teclas",a.interior?"Interior":"Preto","▶ II","Espera",a.zap?"60 s":"Não","CH "+a.number(a.custom),"Player","OK","v"+Updates.version(a)};
    int first=page==1?index/10*10:0;
    for(int i=first;i<Math.min(labels.length,first+(page==1?10:15));i++){
     boolean focus=i==index;
@@ -171,14 +175,14 @@ class Panel extends View {
       text(c,desc[i],x+19,y+68,22,focus?ink:gold,true);
      }else{
       text(c,labels[i],x+18,y+45,24,focus?ink:paper,false);
-      if(page==1)text(c,a.number(i+1),x+w-50,y+45,22,focus?ink:gold,true);
+      if(page==1)text(c,a.number(i),x+w-50,y+45,22,focus?ink:gold,true);
      }
      continue;
     }
     tile(c,x,y,w,page==0?51:66,11,focus?gold:0xff232c28);
     tile(c,x+14,y+(page==0?12:17),5,30,2,focus?ink:0xff58876d);
     text(c,labels[i],x+33,y+(page==0?36:41),page==1?22:23,focus?ink:paper,false);
-    String tag=page==0?desc[i]:page==1?"CH "+a.number(i+1):"";
+    String tag=page==0?desc[i]:page==1?"CH "+a.number(i):"";
     p.setTextAlign(Paint.Align.RIGHT);text(c,tag,x+w-20,y+(page==0?34:39),18,focus?ink:0xffafc8b9,true);p.setTextAlign(Paint.Align.LEFT);
    }
   }
@@ -186,7 +190,7 @@ class Panel extends View {
    if(page==1){
     tile(c,205,587,414,64,12,0xff33423c);tile(c,647,587,428,64,12,gold);
     text(c,"Voltar",231,628,27,paper,false);
-    text(c,index<10?"Canais 11 a 20  →":"←  Canais 01 a 10",680,628,26,ink,false);
+    text(c,index/10*10+10<a.names.length?"Próxima página  →":"←  Primeira página",680,628,26,ink,false);
    }else if(page==0)text(c,"Toque fora para voltar à TV",446,650,22,gold,false);
    else text(c,"←  Voltar ao menu",207,630,26,gold,false);
   }else text(c,page==3?"OK   Voltar ao menu":"SETAS   Navegar      OK   Escolher      VOLTAR   Retornar",207,630,20,gold,true);
@@ -209,7 +213,7 @@ class Panel extends View {
   p.setShadowLayer(4,2,3,Color.BLACK);
   if(a.clock)text(c,time(),wide?680:591,wide?126:83,52,green,true);
   if(info&&page<0){
-   text(c,"CH "+a.number(a.ch+1),wide?-45:48,wide?126:83,52,green,true);
+   text(c,"CH "+a.number(a.ch),wide?-45:48,wide?126:83,52,green,true);
 
    if(!warning.isEmpty())text(c,warning,wide?-45:48,wide?171:133,26,green,true);
   }

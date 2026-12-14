@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const read=f=>fs.readFileSync('assets/'+f,'utf8');
-const names=read('nomes.txt').split('\n');
-const grade=read('grade.js').replace('/*CATALOG*/',()=>read('canais.json')).replace('/*PICKS*/','[0,2,5]');
+const names=read('nomes.txt').trim().split('\n');
+const grade=read('grade.js')+';const {channels,slot,scheduler}=createGuide('+read('canais.json')+',[1,3,6]);';
 const tests=()=>{
  assert.equal(channels.length,20);
  const ids=new Set();
@@ -29,13 +29,13 @@ const tests=()=>{
   const again=scheduler(store,true).enter(i,t+126);
   assert.equal(again.id,next.id);assert.equal(again.start,next.start+1);
   s.setEnabled(false);s.enter(other,t+127);assert.equal(s.enter(i,t+500).start,slot(i,t+500).start);
-  console.log(i+1,name,new Set(list.map(v=>v[0])).size,time);
+  console.log(i,name,new Set(list.map(v=>v[0])).size,time);
  });
  console.log(ids.size,'vídeos distintos');
  assert(ids.size>=200);
 };
 vm.runInNewContext(grade+';('+tests.toString()+')()',{assert,console,names});
 for(const file of ['player','remote']){
- const script=read(file+'.html').split('<script>')[1].split('</script>')[0].replace('/*GRADE*/',()=>grade).replace('/*CHANNEL*/','0').replace('/*ZAP*/','true').replace('/*NAMES*/',JSON.stringify(names));
+ const script=read(file+'.html').split('<script>')[1].split('</script>')[0].replace('/*GRADE*/',()=>read('grade.js')).replace('/*CATALOG*/',()=>read('canais.json')).replace('/*PICKS*/','[0]').replace('/*CHANNEL*/','0').replace('/*ZAP*/','true').replace('/*NAMES*/',JSON.stringify(names));
  new vm.Script(script);
 }

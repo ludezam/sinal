@@ -19,11 +19,11 @@ select{max-width:42vw;background:#f5deb3;color:#171719}footer button{margin:3px;
 <p>As demais teclas ilustradas são decorativas. O pareamento fica salvo neste navegador. Para revogar, escolha Esquecer celular na TV.</p>
 <button onclick="this.parentNode.close()">Voltar</button></dialog>
 <form><h2>TV Retrô LDZ</h2><input aria-label="Código" inputmode="numeric" placeholder="Código da TV" maxlength="4" pattern="[0-9]{4}" required size="10"> <button>Parear</button></form>
-<main hidden><div id="pad"><img alt="Controle remoto"></div><footer><select aria-label="Canais" id="channels"><option value="">Canais</option></select><button data-k="model">Aparelho</button><button data-k="full">Tela cheia</button><button data-k="play">Pausa / Ao vivo</button><button onclick="document.querySelector('dialog').showModal()">Ajuda</button></footer></main><p></p>
+<main hidden><div id="pad"><img alt="Controle remoto"></div><footer><button data-k="0">00 · Minha programação</button><select aria-label="Canais" id="channels"><option value="">Canais</option></select><button data-k="model">Aparelho</button><button data-k="full">Tela cheia</button><button data-k="play">Pausa / Ao vivo</button><button onclick="document.querySelector('dialog').showModal()">Ajuda</button></footer></main><p></p>
 <script>
 const $=s=>document.querySelector(s),pad=$('#pad'),msg=$('p');
 const names=/*NAMES*/;
-names.forEach((name,i)=>$('#channels').add(new Option(String(i+1).padStart(2,'0')+' · '+name,i+1)));
+names.forEach((name,i)=>$('#channels').add(new Option(String(i).padStart(2,'0')+' · '+name,i)));
 $('#channels').onchange=e=>{if(e.target.value)send(e.target.value);e.target.value=''};
 let token=localStorage.ldz||'',model=-1;
 function draw(m){
@@ -53,7 +53,7 @@ function draw(m){
  key('info',50,ok,24,7,'Informações');
  key('up',50,ok-7,23,6);key('down',50,ok+7,23,6);
  key('mute',[75,50,22][m],[74,65,35][m],23,6,'Mudo');
- msg.textContent='Canais 01 a 20 • '+[1980,1990,2000][m]
+ msg.textContent='Canais 00 a '+(names.length-1)+' • '+[1980,1990,2000][m]
 }
 async function send(k,code=token){
  try{

@@ -44,86 +44,61 @@ panel.onclick=e=>{if(e.target===panel&&e.clientX<panel.getBoundingClientRect().l
 function modal(title){body.replaceChildren();$('h2').textContent=title;if(!panel.open)panel.showModal();panel.scrollTop=0}
 function add(parent,tag,text=''){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
 function button(parent,label,fn){const b=add(parent,'button',label);b.onclick=fn;return b}
+function validCatalog(data){
+ const names=new Set(['Minha programação']);
+ const seconds=(v,min)=>Number.isInteger(v)&&v>=min&&v<=604800;
+ if(!Array.isArray(data)||!data.length||data.length>99||!data.every(c=>{
+  if(!Array.isArray(c)||c.length!==2||typeof c[0]!=='string'||!c[0].trim()||c[0].trim().length>48||names.has(c[0].trim()))return false;
+  c[0]=c[0].trim();names.add(c[0]);
+  return Array.isArray(c[1])&&c[1].length&&c[1].every(v=>Array.isArray(v)&&
+   (v.length===3||v.length===4&&seconds(v[3],0))&&typeof v[0]==='string'&&/^[a-zA-Z0-9_-]{11}$/.test(v[0])&&
+   seconds(v[1],1)&&typeof v[2]==='string'&&v[2].trim());
+ }))throw Error('Grade inválida');
+ return data;
+}
+async function getCatalog(manual=false){
+ const controller=new AbortController(),limit=setTimeout(()=>controller.abort(),12000);
+ try{
+  const response=await fetch('assets/canais.json?t='+Math.floor(Date.now()/60000),{cache:'no-store',signal:controller.signal});
+  if(!response.ok)throw Error();
+  const raw=await response.text();
+  if(new Blob([raw]).size>1048576)throw Error();
+  const data=validCatalog(JSON.parse(raw));
+  storage.setItem('catalog8',JSON.stringify(data));return data;
+ }catch(e){
+  if(manual)throw e;
+  return validCatalog(JSON.parse(storage.getItem('catalog8')));
+ }finally{clearTimeout(limit)}
+}
 async function main(){
- const response=await fetch('assets/canais.json');
- if(!response.ok)throw Error('grade');
- const channels=await response.json();
-function mix(picks){
- const rows=[],seen=new Set();
- for(let r=0;r<10;r++)for(const i of picks){
-  const v=channels[i][1][r];
-  if(v&&!seen.has(v[0])){rows.push(v);seen.add(v[0])}
+ let channels,customIndex,mix,schedule,signature;
+ function apply(data){
+  signature=JSON.stringify(data);
+  const names=data.map(c=>c[0]);
+  customIndex=0;
+  names.splice(customIndex,0,'Minha programação');
+  const map=i=>cfg.names?names.indexOf(cfg.names[i]):(i===19?0:i+1);
+  cfg.ch=map(cfg.ch);
+  if(cfg.ch<0||cfg.ch>=names.length)cfg.ch=0;
+  cfg.picks=cfg.picks.map(map).filter(i=>i>=0&&i<names.length&&i!==customIndex);
+  if(!cfg.picks.length)cfg.picks=[1];
+  cfg.names=names;save();
+  const guide=createGuide(data,cfg.picks);
+  channels=guide.channels;mix=guide.mix;schedule=guide.scheduler(storage,cfg.zap);
  }
- channels[19]=['Minha programação',rows];
-}
-mix(cfg.picks);
-function slot(i,seconds){
- const list=channels[i][1],period=list.reduce((sum,row)=>sum+row[1],0);
- let t=((seconds%period)+period)%period;
- for(const [id,len,title,offset=0] of list){
-  if(t<len)return {id,start:offset+t,title,left:len-t};
-  t-=len;
- }
-}
-function identity(i,v){
- if(channels[i][0].startsWith('Roda Viva')){
-  const guest=v[2].split(' • ')[0];
-  if(/Senna/.test(guest))return 'Senna';
-  if(/Chico Anysio/.test(guest))return 'Chico';
- }
- return v[0];
-}
-function scheduler(storage,enabled){
- let states={},active=-1;
- try{states=JSON.parse(storage.getItem('grade6')||'{}')}catch(e){}
- function save(){try{storage.setItem('grade6',JSON.stringify(states))}catch(e){}}
- function state(i){return states[i]||(states[i]={shift:0,recent:[]})}
- function current(i,t){return slot(i,t+(enabled?state(i).shift:0))}
- function enter(i,t,skip=false){
-  if(active!==i&&active>=0){
-   const last=state(active);last.exit=t;
-   const v=current(active,t);
-   last.last=identity(active,[v.id,0,v.title]);
-  }
-  const s=state(i),list=channels[i][1];
-  if(skip || (enabled&&active!==i&&s.exit!=null&&t-s.exit>=60)){
-   const v=current(i,t);
-   const avoid=skip?identity(i,[v.id,0,v.title]):s.last;
-   let pool=list.filter(r=>identity(i,r)!==avoid);
-   const unseen=pool.filter(r=>!s.recent.includes(identity(i,r)));
-   if(unseen.length)pool=unseen;
-   if(pool.length){
-    const pick=pool[Math.floor(Math.random()*pool.length)];
-    let pos=0;
-    for(const row of list){if(row===pick)break;pos+=row[1]}
-    const start=skip?0:Math.floor(Math.random()*Math.min(100,pick[1]*.33));
-    if(enabled)s.shift=pos+start-t;
-    else return {id:pick[0],title:pick[2],start:pick[3]||0,left:Math.min(v.left,pick[1])};
-   }
-  }
-  active=i;s.exit=null;
-  const v=current(i,t),id=identity(i,[v.id,0,v.title]);
-  s.recent=[id,...s.recent.filter(x=>x!==id)].slice(0,Math.min(12,new Set(list.map(r=>identity(i,r))).size-1));
-  save();return v;
- }
- return {enter,setEnabled(value){enabled=value;states={};save()},resetMix(){delete states[19];save()}};
-}
-
-
- const schedule=scheduler(storage,cfg.zap);
- let player,ready=false,on=false,paused=false,timer,errors=0,digits='',digitTimer;
+ apply(await getCatalog());
+ let started=false,player,ready=false,on=false,paused=false,timer,errors=0,digits='',digitTimer;
  function station(){
-  el('num').textContent='CH '+pad(cfg.ch+1);el('name').textContent=channels[cfg.ch][0];
+  el('num').textContent='CH '+pad(cfg.ch);el('name').textContent=channels[cfg.ch][0];
   if(!on)statusLine('Toque em Ligar TV para assistir');
  }
- function tune(i,skip=false){
+ function tune(i,skip=false,next=false){started=false;
   clearTimeout(timer);if(i!==cfg.ch)errors=0;
-  cfg.ch=(i+20)%20;save();station();
+  cfg.ch=(i+channels.length)%channels.length;save();station();
   if(!on||!ready)return;
-  const v=schedule.enter(cfg.ch,Math.floor(Date.now()/1000),skip);
+  const v=schedule.enter(cfg.ch,Math.floor(Date.now()/1000),skip,next);
   paused=false;el('play').textContent='Pausar';statusLine(v.title);
-  snow.start();player.loadVideoById({videoId:v.id,startSeconds:v.start});
-  timer=setTimeout(()=>tune(cfg.ch),v.left*1000+100);
+  snow.start();loadProgram(player,v);
  }
  function power(){
   if(!ready){statusLine('Aguardando o YouTube…');return}
@@ -144,13 +119,13 @@ function scheduler(storage,enabled){
  }
  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){document.body.classList.remove('cinema');el('wide').textContent='Tela cheia'}});
  function list(custom=false){
-  modal(custom?'Minha programação • CH 20':'Canais');
+  modal(custom?'Minha programação • CH '+customIndex:'Canais');
   const grid=add(body,'div');grid.className='grid';
-  channels.slice(0,custom?19:20).forEach(([name],i)=>{
+  channels.forEach(([name],i)=>{if(custom&&i===customIndex)return;
    const b=custom?add(grid,'label'):button(grid,'',()=>{panel.close();tune(i)});
    if(custom){const check=add(b,'input');check.type='checkbox';check.value=i;check.checked=cfg.picks.includes(i)}
    if(i===cfg.ch)b.className='selected';
-   add(b,'span',pad(i+1));b.append(name);
+   add(b,'span',pad(i));b.append(name);
   });
   if(custom){
    const row=add(body,'div');row.className='row';
@@ -158,9 +133,9 @@ function scheduler(storage,enabled){
    button(row,'Salvar e sintonizar',()=>{
     const picks=[...grid.querySelectorAll(':checked')].map(n=>Number(n.value));
     if(!picks.length){$('h2').textContent='Selecione pelo menos um canal';return}
-    cfg.picks=picks;mix(picks);schedule.resetMix();panel.close();tune(19)
+    cfg.picks=picks;mix(picks);schedule.resetMix();panel.close();tune(customIndex)
    }).className='primary';
-  }else button(body,'Personalizar canal 20',()=>list(true)).style.marginTop='12px';
+  }else button(body,'Personalizar canal '+customIndex,()=>list(true)).style.marginTop='12px';
  }
  function menu(){
   modal('TV Retrô LDZ');
@@ -175,7 +150,16 @@ function scheduler(storage,enabled){
   option('Relógio','clock',['Desligado','Ligado'],clock);
   option('Zapping inteligente','zap',['Desligado','60 segundos'],()=>{schedule.setEnabled(cfg.zap);tune(cfg.ch)});
   button(body,'Minha programação',()=>list(true));
-  add(body,'p','Use ↑ e ↓ para trocar de canal, 01 a 20 para sintonizar, M para abrir o menu e F para tela cheia. O canal 20 mistura seus favoritos. Com zapping ligado, voltar após um minuto troca o vídeo.');
+  const refresh=button(body,'Atualizar programação',async()=>{
+   refresh.disabled=true;refresh.textContent='Consultando…';
+   try{
+    const data=await getCatalog(true);
+    if(signature===JSON.stringify(data))refresh.textContent='Programação já atualizada';
+    else{apply(data);panel.close();tune(cfg.ch)}
+   }catch{refresh.textContent='Grade mantida • Tentar novamente'}
+   finally{refresh.disabled=false}
+  });
+  add(body,'p','Use ↑ e ↓ para trocar de canal, 00 a '+(channels.length-1)+' para sintonizar, M para abrir o menu e F para tela cheia. O canal '+customIndex+' mistura seus favoritos. Com zapping ligado, voltar após um minuto troca o vídeo.');
   const row=add(body,'div');row.className='row';
   for(const [label,url] of [['APK para TV','TV90.apk'],['APK para celular','TV-Retro-LDZ-Celular.apk'],['Projeto no GitHub','https://github.com/ludezam/sinal/tree/main/TV90']]){
    const link=add(row,'a',label);link.href=url;
@@ -189,8 +173,8 @@ function scheduler(storage,enabled){
   if(panel.open||e.altKey||e.metaKey||e.ctrlKey)return;
   if(/^\d$/.test(e.key)){
    digits+=e.key;clearTimeout(digitTimer);
-   function go(){const n=Number(digits);digits='';if(n>=1&&n<=20)tune(n-1)}
-   if(digits.length===2||Number(digits)>2)go();else digitTimer=setTimeout(go,1000);
+   function go(){const n=Number(digits);digits='';if(n>=0&&n<channels.length)tune(n)}
+   if(digits.length===2||Number(digits)*10>=channels.length)go();else digitTimer=setTimeout(go,1000);
    return;
   }
   const action={arrowup:()=>tune(cfg.ch+1),arrowdown:()=>tune(cfg.ch-1),c:()=>list(),m:menu,f:wide,p:power,escape:()=>{if(document.body.classList.contains('cinema'))wide()}}[e.key.toLowerCase()];
@@ -204,8 +188,8 @@ function scheduler(storage,enabled){
   player=new YT.Player('player',{width:'100%',height:'100%',playerVars:{origin:location.origin,playsinline:1,rel:0,controls:1},events:{
    onReady:()=>{ready=true;el('start').disabled=false;el('start').textContent='⏻  Ligar TV';el('start').onclick=power;station()},
    onAutoplayBlocked:()=>{snow.stop();statusLine('Pressione reproduzir no vídeo');el('play').textContent='Assistir'},
-   onStateChange:e=>{if(!on)return;if(e.data===1){snow.stop();errors=0;el('play').textContent='Pausar'}if(e.data===2)el('play').textContent='Ao vivo'},
-   onError:()=>{if(!on)return;clearTimeout(timer);statusLine('Vídeo indisponível. Sintonizando outro…');timer=setTimeout(()=>tune(cfg.ch,true),++errors>3?20000:2000)}
+   onStateChange:e=>{if(!on)return;if(e.data===0&&started){tune(cfg.ch,false,true);return}if(e.data===1){started=true;snow.stop();errors=0;el('play').textContent='Pausar'}if(e.data===2)el('play').textContent='Ao vivo'},
+   onError:()=>{if(!on)return;started=false;clearTimeout(timer);statusLine('Vídeo indisponível. Sintonizando outro…');timer=setTimeout(()=>tune(cfg.ch,true),++errors>3?20000:2000)}
   }});
  };
  const api=add(document.head,'script');api.onerror=failure;api.src='https://www.youtube.com/iframe_api';setTimeout(failure,20000);

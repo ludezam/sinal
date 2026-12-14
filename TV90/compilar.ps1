@@ -9,7 +9,7 @@ if (!(Test-Path build/debug.jks)){
 keytool -genkeypair -keystore build/debug.jks -storepass android -keypass android -alias androiddebugkey -keyalg RSA -validity 10000 -dname "CN=Android Debug"
 Confirm-Build
 }
-javac -encoding UTF-8 --release 8 -classpath "$jar;lib/zxing.jar" -d build/classes src/MainActivity.java src/Remote.java src/Panel.java src/TouchMap.java src/Updates.java
+javac -encoding UTF-8 --release 8 -classpath "$jar;lib/zxing.jar" -d build/classes src/MainActivity.java src/Remote.java src/Panel.java src/TouchMap.java src/Updates.java src/Catalog.java
 Confirm-Build
 jar cf build/classes.jar -C build/classes .
 Confirm-Build
@@ -24,7 +24,7 @@ if($Alvo -eq 'celular'){
  $apk='TV-Retro-LDZ-Celular.apk'
  (Get-Content AndroidManifest.xml -Raw).Replace('package="br.ldz.tvretro"','package="br.ldz.tvretro.mobile"').Replace('android:name=".MainActivity"','android:name="br.ldz.tvretro.MainActivity"').Replace('android.hardware.touchscreen" android:required="false"','android.hardware.touchscreen" android:required="true"').Replace('android.software.leanback" android:required="true"','android.software.leanback" android:required="false"').Replace('br.ldz.tvretro.updates','br.ldz.tvretro.mobile.updates').Replace('LEANBACK_LAUNCHER','LAUNCHER').Replace('screenOrientation="landscape"','screenOrientation="sensorLandscape"') | Set-Content $manifest -Encoding UTF8
 }
-& "$bt/aapt2.exe" link -I $jar --manifest $manifest -A assets --min-sdk-version 23 --target-sdk-version 34 --version-code 10 --version-name 0.7 -o build/base.apk build/res.zip
+& "$bt/aapt2.exe" link -I $jar --manifest $manifest -A assets --min-sdk-version 23 --target-sdk-version 34 --version-code 11 --version-name 0.8 -o build/base.apk build/res.zip
 Confirm-Build
 jar uf build/base.apk -C build/dex classes.dex
 Confirm-Build

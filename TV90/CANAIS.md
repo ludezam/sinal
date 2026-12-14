@@ -330,6 +330,6 @@
 - [REBECCA ANDRADE É OURO! MEDALHA PRO BRASIL! | NO PAN DE GINÁSTICA ARTÍSTICA! | sportv](https://www.youtube.com/watch?v=7j9wihemN-Q)
 - [Caldeirão do Huck | Completo com Leonardo, Ana Maria Braga, Sheila Mello - INÉDITO (18/11/2000)](https://www.youtube.com/watch?v=Sc_oLX5ySho)
 
-## 20 · Minha programação
+## 0 · Minha programação
 
 Mistura os canais selecionados em Minha grade.

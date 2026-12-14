@@ -1,4 +1,4 @@
-# TV Retrô LDZ · 0.7
+# TV Retrô LDZ · 0.8
 
 [Assistir no navegador ou instalar o PWA](https://ludezam.github.io/sinal/TV90/)
 
@@ -14,13 +14,30 @@ Os nomes TV90.apk e app-debug.apk foram mantidos para preservar os links do Down
 
 Android TV 6 ou superior com WebView atualizado. Requer internet e acesso ao YouTube. Instalação de teste com assinatura de depuração.
 
+## Atualizar a programação sem recompilar
+
+Edite [assets/canais.json](assets/canais.json) na branch main. O arquivo é uma lista ordenada. Acrescente um item no final, separando-o do anterior por vírgula. Exemplo de canal com dois vídeos do catálogo atual:
+
+```json
+["Entrevistas", [
+  ["QikSxYd7zxU", 5459, "Jô Soares"],
+  ["gpPUsXyqh3s", 6123, "Ayrton Senna"]
+]]
+```
+
+Cada vídeo usa o identificador do YouTube, a duração em segundos e o título. A duração posiciona a entrada na programação simulada. A reprodução segue até o fim real. Use um quarto número somente para trechos, como comerciais e vinhetas. Nesse caso o quarto número é o início em segundos e o segundo é a duração do trecho.
+
+Use nomes únicos e pelo menos um vídeo por canal. O catálogo aceita até 99 canais e 1 MiB. O app insere Minha programação no canal 0. Na grade atual, o primeiro canal acrescentado será o 20.
+
+Os APKs consultam o arquivo ao iniciar. Para conferir na hora, use Menu → Atualizações → Atualizar programação. No PWA, reabra a página ou escolha Menu → Atualizar programação. Se a consulta falhar, a última grade válida continua disponível. A reprodução precisa de internet. Recarregue a página do controle remoto para ver uma lista alterada.
+
 ## Assistir
 
-- Use CH, cima e baixo ou digite 01 a 20. OK abre o menu. Em Canais há duas páginas. Continue descendo para chegar à segunda.
+- Use CH, cima e baixo ou digite o número do canal. OK abre o menu. Cada página mostra até dez canais.
 - Esquerda alterna os aparelhos e direita alterna tela cheia. O menu permite ajustar o cenário, relógio e enquadramento. Preencher amplia levemente nos aparelhos de tubo e pode cortar bordas.
 - Play/Pausa retorna ao ponto atual da grade. O player do YouTube pode exibir textos ou legendas. O Android de alguns fabricantes mostra a barra de volume junto com a do app.
-- Minha grade permite escolher as fontes do canal 20. A mistura intercala até dez entradas por canal selecionado e elimina vídeos repetidos.
-- Zapping inteligente começa ligado. Antes de um minuto fora, o canal segue a programação. A partir de 60 segundos o retorno escolhe outro vídeo, evitando os mais recentes. Permanecer assistindo não aciona o zapping. Desative a opção para seguir a grade calculada pelo relógio. A grade inclui trechos, sobretudo nas compilações e entrevistas.
+- Minha grade permite escolher as fontes do canal 0. A mistura intercala até dez entradas por canal selecionado e elimina vídeos repetidos.
+- Zapping inteligente começa ligado. Antes de um minuto fora, o canal segue a programação. A partir de 60 segundos o retorno escolhe outro vídeo, evitando os mais recentes. Permanecer assistindo não aciona o zapping. Desative a opção para seguir a grade calculada pelo relógio. A grade mantém trechos apenas nos canais de intervalos e comerciais.
 - Consulte [a lista de canais e vídeos](CANAIS.md). A seleção é manual e não garante disponibilidade, idioma ou adequação de todos os envios de terceiros. O player tenta outra entrada após erros de reprodução.
 
 ## Controle pelo celular
@@ -31,7 +48,7 @@ A comunicação usa HTTP local sem criptografia. Use apenas em rede confiável. 
 
 ## Desenvolvimento
 
-Os arquivos em catalogo contêm metadados e seleção dos canais. Execute node gerar.cjs para atualizar os assets após alterações, node check.cjs para testar e .\compilar.ps1 para compilar usando as ferramentas locais. O APK não contém os vídeos.
+O comando node gerar.cjs reconstrói a grade a partir de catalogo e sobrescreve alterações feitas diretamente em assets/canais.json. Para atualizar só a programação publicada, edite o arquivo em assets diretamente. Use node check.cjs, node tests/catalog.cjs e node tests/snow.cjs para testar a grade de referência.
 
 ## Versão 0.6
 
