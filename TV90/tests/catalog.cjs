@@ -19,6 +19,7 @@ vm.runInContext(read('assets/grade.js')+'\n'+web.slice(web.indexOf('function val
    assert.equal(row.length,3);assert.equal(row[1],video[row[0]][1],name);
   }
  }
+ orig.splice(19);
  orig.push(['Teste 20',[['abcdefghijk',1800,'Programa A'],['01234567890',120,'Programa B']]]);
  raw=JSON.stringify(orig);
  const guide=ctx.createGuide(await ctx.getCatalog(),[20]);

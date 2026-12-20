@@ -3,7 +3,7 @@ const read=f=>fs.readFileSync('assets/'+f,'utf8');
 const names=read('nomes.txt').trim().split('\n');
 const grade=read('grade.js')+';const {channels,slot,scheduler}=createGuide('+read('canais.json')+',[1,3,6]);';
 const tests=()=>{
- assert.equal(channels.length,20);
+ assert.equal(channels.length,names.length);
  const ids=new Set();
  channels.forEach(([name,list],i)=>{
   assert.equal(names[i],name);
@@ -18,7 +18,7 @@ const tests=()=>{
   assert.equal(slot(i,time).id,list[0][0]);
   let t=1797131234;
   assert.equal(slot(i,t).start,slot(i,t+time).start);
-  const other=(i+1)%20;
+  const other=(i+1)%channels.length;
   const store={setItem(k,v){this.v=v},getItem(){return this.v}};
   const s=scheduler(store,true);
   s.enter(i,t);s.enter(other,t+5);

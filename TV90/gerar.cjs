@@ -14,9 +14,9 @@ const original=groups.map(([name,ids],i)=>{
  }
  return [name,list];
 });
-const order=[1,6,7,8,9,10,4,17,11,12,3,13,5,14,2,15,16,18,19];
+const order=[1,6,7,8,9,10,4,17,11,12,3,13,5,14,2,15,16,18,19,...groups.slice(19).map((_,i)=>20+i)];
 const channels=order.map(n=>original[n-1]);
-fs.writeFileSync('assets/order.json',JSON.stringify(order.concat(20)));
+fs.writeFileSync('assets/order.json',JSON.stringify(order.slice(0,19).concat(20)));
 fs.writeFileSync('assets/canais.json',JSON.stringify(channels));
 fs.writeFileSync('assets/nomes.txt',['Minha programação',...channels.map(c=>c[0])].join('\n'));
 const report=order.map(n=>groups[n-1]).map(([name,ids],i)=>{
