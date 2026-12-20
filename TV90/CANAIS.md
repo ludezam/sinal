@@ -1,4 +1,4 @@
-# TV Retrô LDZ · 405 vídeos
+# TV Retrô LDZ · 419 vídeos
 
 ## 1 · Desenhos clássicos (32)
 
@@ -520,6 +520,23 @@
 - [Mandacaru • Capítulo 04](https://www.youtube.com/watch?v=2Cp10HCq1xQ)
 - [Chamas da Vida • Capítulo 04](https://www.youtube.com/watch?v=EMAuxhM-1MQ)
 - [Ribeirão do Tempo • Capítulo 04](https://www.youtube.com/watch?v=ngskfsTolJU)
+
+## 21 · Novelas de IA (14)
+
+- [A DOMADORA 🎬 (Novela Completa) | Nem o Coronel Conseguiu Dobrar a Moça Que Amansava Cavalo BRAVO 🐴](https://www.youtube.com/watch?v=OgyQCJbFcVY)
+- [Irmãs em Guerra: A NOVELA COMPLETA 😱 Expulsa grávida, ela voltou e destruiu todos](https://www.youtube.com/watch?v=f7Sn4UuiPRc)
+- [A Saga de Um Vaqueiro — Série Completa | Todos os 10](https://www.youtube.com/watch?v=css2FALYivU)
+- [Mae, Eu Não Estou Mentindo - Novela de IA Completa Todas As Partes](https://www.youtube.com/watch?v=UyVEo20GxxM)
+- [A RAIZEIRA 🎬 (Novela Completa) | O Fazendeiro Expulsou Ela… e 3 Dias Depois Bateu na Porta DELA 🌿❤️](https://www.youtube.com/watch?v=p7t2W30zU4E)
+- [NOVELA COMPLETA: Ele Humilhou a Doceira da Feira… Sem Saber Que Ela Ia Comprar a Empresa Dele 😱](https://www.youtube.com/watch?v=uAGMso46s34)
+- [COLÉGIO ESTRELINHAS 🌟 TODOS OS EPISÓDIOS (1 ao 7) | A novelinha completa!](https://www.youtube.com/watch?v=4BVT5u_R7MY)
+- [O VAQUEIRO 🎬 (Novela Completa) | Expulso Por Amar a Filha do Coronel… Voltou Dono da Boiada 🐴](https://www.youtube.com/watch?v=n7oj4Q1wHBc)
+- [Ela Abriu o Caderno do Pai e Descobriu um Segredo que Mudou Sua Vida | Novela Completa](https://www.youtube.com/watch?v=IgSRZlXBM00)
+- [A POCEIRA DA FAZENDA 🎬 (Novela Completa) | Ele quebrou a forquilha dela… mas a água sumiu](https://www.youtube.com/watch?v=vB9HeVWe1Xc)
+- [HUMILHARAM A EMPREGADA, MAS ELA HERDOU A FORTUNA DO PATRÃO! | Novela Completa](https://www.youtube.com/watch?v=fcuVcZ3z-P8)
+- [Ele disse que era viúvo… até a esposa aparecer no aeroporto | Novela completa](https://www.youtube.com/watch?v=d7tWSh5IZzQ)
+- [A TROPEIRA DA FAZENDA 🎬 (Novela Completa) | Riram dela na praça… mas só ela sabia o caminho](https://www.youtube.com/watch?v=kvwKXoTZ_LI)
+- [Ele a descartou grávida, mas ela é a herdeira do império | Novela completa](https://www.youtube.com/watch?v=c4ghGJQ7G-Y)
 
 ## 0 · Minha programação
 
