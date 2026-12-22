@@ -521,7 +521,7 @@
 - [Chamas da Vida • Capítulo 04](https://www.youtube.com/watch?v=EMAuxhM-1MQ)
 - [Ribeirão do Tempo • Capítulo 04](https://www.youtube.com/watch?v=ngskfsTolJU)
 
-## 21 · Novelas de IA (14)
+## 21 · Fora de Época • Novelas de IA (14)
 
 - [A DOMADORA 🎬 (Novela Completa) | Nem o Coronel Conseguiu Dobrar a Moça Que Amansava Cavalo BRAVO 🐴](https://www.youtube.com/watch?v=OgyQCJbFcVY)
 - [Irmãs em Guerra: A NOVELA COMPLETA 😱 Expulsa grávida, ela voltou e destruiu todos](https://www.youtube.com/watch?v=f7Sn4UuiPRc)
