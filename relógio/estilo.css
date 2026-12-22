@@ -1,0 +1,175 @@
+:root {
+  color-scheme: dark;
+  --background: #151e25;
+  --panel: #202c34;
+  --text: #f3ebdb;
+  --muted: #bcc5c5;
+  --line: #53616a;
+  --brass: #ebc98f;
+  color: var(--text);
+  background: var(--background);
+  font: 1rem/1.45 Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+}
+
+main {
+  position: relative;
+  isolation: isolate;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: clip;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.scene {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  /* Cover the viewport while keeping the photograph and clock aligned. */
+  width: max(100%, calc(100cqh * 1920 / 819));
+  aspect-ratio: 1920 / 819;
+  background: #e1d3b9;
+}
+
+.scene img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.scene .bell-motion {
+  position: absolute;
+  left: 47.65%;
+  top: 21.15%;
+  width: 4.85%;
+  height: 13.45%;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse closest-side, #000 75%, transparent);
+}
+
+.scene .bell-motion[hidden] { display: none; }
+.dial {
+  position: absolute;
+  /* Center of the blank dial in the cathedral photo. */
+  left: 50.08%;
+  top: 44.03%;
+  transform: translate(-50%, -50%);
+  width: 5.45%;
+  height: auto;
+  pointer-events: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.dock {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem 1rem;
+  padding: .8rem
+    max(1rem, env(safe-area-inset-right))
+    max(.8rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
+  background: linear-gradient(transparent, #10171caa 95%);
+  font-size: .875rem;
+}
+
+.sound-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .65rem;
+  color: var(--text);
+  text-shadow: 0 1px 4px #10171c, 0 1px 8px #10171c;
+}
+
+summary, button {
+  min-height: 2.75rem;
+  padding: .5rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+summary { padding-inline: .8rem 1rem; background: #202c34ed; font-weight: 600; }
+summary::marker { color: var(--brass); }
+summary:hover, button:hover:not(:disabled) { background: #35454f; }
+button:disabled { opacity: .6; cursor: default; }
+.primary { background: var(--brass); color: #252116; border-color: var(--brass); font-weight: 700; }
+.primary:hover:not(:disabled) { background: #f9dda9; }
+
+.control-body {
+  position: absolute;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: calc(100% - .35rem);
+  z-index: 1;
+  width: min(calc(100% - max(1rem, env(safe-area-inset-right)) - max(1rem, env(safe-area-inset-left))), 29rem);
+  max-height: min(72dvh, calc(100dvh - 8rem));
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: .9rem;
+  padding: clamp(.75rem, 3vw, 1.25rem);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 15px 36px #080d13a6;
+}
+
+.control-row { display: flex; align-items: center; gap: .75rem; }
+.control-row input { accent-color: var(--brass); }
+.control-row input[type="checkbox"] { width: 1.25rem; height: 1.25rem; }
+.volume input { flex: 1; min-width: 0; }
+.volume span { min-width: 3rem; text-align: end; }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: .5rem; }
+.quarterGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .45rem; }
+#stop { justify-self: start; }
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+footer { color: var(--muted); font-size: .75rem; }
+footer a { color: inherit; }
+
+@media (max-width: 430px) {
+  .quarterGrid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-height: 520px) and (min-width: 570px) {
+  .control-body { gap: .5rem; padding-block: .65rem; }
+  .control-body button { min-height: 2.25rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene .bell-motion { display: none; }
+}

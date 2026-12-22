@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#151e25">
+<title>Relógio da Catedral</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main>
+<header class="sr-only"><h1>Relógio da Catedral</h1></header>
+<div class="stage">
+<div class="frame">
+<section class="scene" aria-label="Catedral do interior">
+<img src="catedral-panoramica.png" alt="Catedral de fachada clara com uma torre central, um sino de bronze no alto e o relógio logo abaixo">
+<img id="bellMotion" class="bell-motion" alt="" aria-hidden="true" hidden>
+<svg id="dial" class="dial" viewBox="0 0 200 200" aria-hidden="true"><g id="marks"></g><g stroke="#30281c" stroke-linecap="round"><path id="hourHand" d="M100 108 L100 48" stroke-width="8"/><path id="minuteHand" d="M100 110 L100 25" stroke-width="5"/></g><circle cx="100" cy="100" r="7" fill="#30281c"/></svg>
+<p class="sr-only">Hora local <time id="time"></time></p>
+</section>
+</div>
+</div>
+<div class="dock">
+<div class="sound-status">
+  <span id="autoStatus" role="status">Toque automático ativado</span>
+  <button class="primary" id="unlock" type="button" hidden>Liberar som</button>
+</div>
+<details class="controls">
+  <summary id="controlsSummary">Controles dos sinos</summary>
+  <div class="control-body">
+    <label class="control-row"><span>Toque automático</span><input type="checkbox" id="auto" checked></label>
+    <label class="control-row volume">Volume <input id="volume" type="range" min="0" max="100" value="55"><span id="volValue">55%</span></label>
+    <fieldset>
+      <legend>Experimentar o Westminster</legend>
+      <div class="quarterGrid">
+        <button type="button" data-quarter="1">15 min</button>
+        <button type="button" data-quarter="2">30 min</button>
+        <button type="button" data-quarter="3">45 min</button>
+        <button type="button" data-quarter="4">Hora cheia</button>
+      </div>
+    </fieldset>
+    <button id="stop" type="button" disabled>Parar som</button>
+    <footer>Gravação de sino por <a href="https://freesound.org/people/HMTSCCSound/sounds/554655/">HMTSCCSound</a> (CC0, com ajustes de tom e duração)</footer>
+  </div>
+</details>
+</div>
+</main>
+<script src="sinos.js"></script>
+<script src="relogio.js"></script>
+</body>
+</html>
