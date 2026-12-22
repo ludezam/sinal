@@ -1,4 +1,4 @@
-# TV Retrô LDZ · 0.8
+# TV Retrô LDZ · 0.9
 
 [Assistir no navegador ou instalar o PWA](https://ludezam.github.io/sinal/TV90/)
 
@@ -14,6 +14,32 @@ Os nomes TV90.apk e app-debug.apk foram mantidos para preservar os links do Down
 
 Android TV 6 ou superior com WebView atualizado. Requer internet e acesso ao YouTube. Instalação de teste com assinatura de depuração.
 
+## Canal 20 • Novelas
+
+A partir de 22/12/2026, cada novela avança um capítulo por dia pelo horário de Brasília. Ao chegar ao último capítulo disponível em sequência, volta ao primeiro. A seleção é por data, independentemente de quando cada aparelho sintonizar. O zapping aleatório fica desativado neste canal.
+
+| Horário previsto | Novela | Capítulos na grade |
+|---|---|---|
+| 09h | Pantanal (1990) | 20 |
+| 10h | Chiquititas (1997) | 152 |
+| 11h | A Escrava Isaura | 58 |
+| 12h | Dona Beija | 78 |
+| 13h | Prova de Amor | 54 |
+| 14h | Éramos Seis | 185 |
+| 15h | Xica da Silva | 19 |
+| 16h | Caminhos do Coração | 80 |
+| 17h | A Usurpadora | 55 |
+| 18h | A História de Ana Raio e Zé Trovão | 257 |
+| 19h | Vidas Opostas | 240 |
+| 20h | Canavial de Paixões | 40 |
+| 21h | Mandacaru | 190 |
+| 22h | Chamas da Vida | 253 |
+| 23h | Ribeirão do Tempo | 126 |
+
+Um capítulo longo adia o próximo até terminar. O intervalo exibe os próximos horários. Na madrugada, as reprises começam à 1h, 3h, 5h e 7h. As faixas das 0h, 2h, 4h, 6h e 8h mostram a programação. As quatro novelas reprisadas mudam a cada dia.
+
+Se o YouTube informar que o vídeo está indisponível, o canal mostra a grade até o horário seguinte. O número de capítulos indica a sequência cadastrada e pode ser menor que a duração original da novela.
+
 ## Atualizar a programação sem recompilar
 
 Edite [assets/canais.json](assets/canais.json) na branch main. O arquivo é uma lista ordenada. Acrescente um item no final, separando-o do anterior por vírgula. Exemplo de canal com dois vídeos do catálogo atual:
@@ -27,7 +53,7 @@ Edite [assets/canais.json](assets/canais.json) na branch main. O arquivo é uma 
 
 Cada vídeo usa o identificador do YouTube, a duração em segundos e o título. A duração posiciona a entrada na programação simulada. A reprodução segue até o fim real. Use um quarto número somente para trechos, como comerciais e vinhetas. Nesse caso o quarto número é o início em segundos e o segundo é a duração do trecho.
 
-Use nomes únicos e pelo menos um vídeo por canal. O catálogo aceita até 99 canais e 1 MiB. O app insere Minha programação no canal 0. Na grade atual, o primeiro canal acrescentado será o 20.
+Use nomes únicos e pelo menos um vídeo por canal. O catálogo aceita até 99 canais e 1 MiB. O app insere Minha programação no canal 0. Na grade atual, o próximo canal acrescentado será o 22.
 
 Os APKs consultam o arquivo ao iniciar. Para conferir na hora, use Menu → Atualizações → Atualizar programação. No PWA, reabra a página ou escolha Menu → Atualizar programação. Se a consulta falhar, a última grade válida continua disponível. A reprodução precisa de internet. Recarregue a página do controle remoto para ver uma lista alterada.
 

@@ -44,16 +44,21 @@ final class Catalog {
   names=titles.toArray(new String[0]);
   data=all.toString();
  }
+ static int resolve(List<String> next,String old){
+  int index=next.indexOf(old);
+  if(index<0&&(old.equals("Novelas de IA")||old.equals("Retrô-bug - Novelas de IA")))return next.indexOf("Fora de Época • Novelas de IA");
+  return index;
+ }
  void apply(MainActivity a)throws Exception{
   List<String> next=Arrays.asList(names);
   JSONArray selected=new JSONArray(a.picks),mapped=new JSONArray();
   String[] old=a.names;
   if(old!=null){
-   a.ch=a.ch>=old.length||a.ch<0?0:Math.max(0,next.indexOf(old[a.ch]));
+   a.ch=a.ch>=old.length||a.ch<0?0:Math.max(0,resolve(next,old[a.ch]));
    for(int i=0;i<selected.length();i++){
     int index=selected.optInt(i,-1);
     if(index>=0&&index<old.length){
-     int j=next.indexOf(old[index]);
+     int j=resolve(next,old[index]);
      if(j>=0&&j!=custom)mapped.put(j);
     }
    }

@@ -47,7 +47,7 @@ a{color:var(--gold)}
 p{line-height:1.5;color:#ddd7c9}
 [hidden]{display:none!important}
 .cinema #set,.cinema #glass{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto;border-radius:0!important;background:black}
-.cinema canvas{display:none}
+.cinema #set>canvas{display:none}
 .cinema #deck{padding:4px}
 .cinema .display{min-height:38px;padding:4px 8px}
 @media(max-width:1050px){#deck{flex-direction:column;gap:8px;padding:10px}.display{width:100%;flex:auto;max-width:700px}#set{width:min(100%,calc((100dvh - 134px)*1.777))}}

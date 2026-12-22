@@ -77,7 +77,11 @@ async function main(){
   const names=data.map(c=>c[0]);
   customIndex=0;
   names.splice(customIndex,0,'Minha programação');
-  const map=i=>cfg.names?names.indexOf(cfg.names[i]):(i===19?0:i+1);
+  const map=i=>{
+   if(!cfg.names)return i===19?0:i+1;
+   const name=cfg.names[i],found=names.indexOf(name);
+   return found<0&&['Novelas de IA','Retrô-bug - Novelas de IA'].includes(name)?names.indexOf('Fora de Época • Novelas de IA'):found;
+  };
   cfg.ch=map(cfg.ch);
   if(cfg.ch<0||cfg.ch>=names.length)cfg.ch=0;
   cfg.picks=cfg.picks.map(map).filter(i=>i>=0&&i<names.length&&i!==customIndex);
@@ -92,20 +96,22 @@ async function main(){
   el('num').textContent='CH '+pad(cfg.ch);el('name').textContent=channels[cfg.ch][0];
   if(!on)statusLine('Toque em Ligar TV para assistir');
  }
- function tune(i,skip=false,next=false){started=false;
+ function tune(i,skip=false,next=false){clearBoard();started=false;
   clearTimeout(timer);if(i!==cfg.ch)errors=0;
   cfg.ch=(i+channels.length)%channels.length;save();station();
   if(!on||!ready)return;
   const v=schedule.enter(cfg.ch,Math.floor(Date.now()/1000),skip,next);
   paused=false;el('play').textContent='Pausar';statusLine(v.title);
+  el('play').disabled=!!v.board;
+  if(v.board){showBoard(v,player,()=>tune(cfg.ch));return}
   snow.start();loadProgram(player,v);
  }
  function power(){
   if(!ready){statusLine('Aguardando o YouTube…');return}
   on=!on;document.body.classList.toggle('on',on);
   el('video').hidden=!on;el('test').hidden=on;el('play').disabled=!on;
-  if(on){errors=0;tune(cfg.ch);player.playVideo()}
-  else{clearTimeout(timer);snow.stop();player.stopVideo();station();if(document.body.classList.contains('cinema'))wide()}
+  if(on){errors=0;tune(cfg.ch);if(!el('novelaBoard'))player.playVideo()}
+  else{clearBoard();clearTimeout(timer);snow.stop();player.stopVideo();station();if(document.body.classList.contains('cinema'))wide()}
  }
  function play(){
   if(!on)return;

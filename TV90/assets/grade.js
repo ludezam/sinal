@@ -27,6 +27,7 @@ function identity(i,v){
  }
  return v[0];
 }
+const drama=channels[20]&&channels[20][0]==='Novelas'?novelaGrid(channels[20][1]):null;
 function scheduler(storage,enabled){
  let states={},active=-1,playing=null;
  try{states=JSON.parse(storage.getItem('grade8')||'{}')}catch(e){}
@@ -38,6 +39,10 @@ function scheduler(storage,enabled){
    const last=state(active);last.exit=t;
    const v=playing||current(active,t);
    last.last=identity(active,[v.id,0,v.title]);
+  }
+  if(i===20&&drama){
+   const previous=active===i?playing:null;
+   active=i;save();return playing=drama.pick(t,previous,next,skip);
   }
   const s=state(i),list=channels[i][1];
   if(next&&active===i&&playing&&list.includes(playing.row)){
@@ -69,10 +74,98 @@ function scheduler(storage,enabled){
 }
 
 
- return {channels,custom,mix,slot,scheduler};
+ return {channels,custom,mix,slot,scheduler,drama};
 }
 function loadProgram(player,v){
  const args={videoId:v.id,startSeconds:v.start};
  if(v.end!==undefined)args.endSeconds=v.end;
  player.loadVideoById(args);
+}
+
+// Canal 20: relógio de Brasília (UTC-3). A data inicial é igual em todos os aparelhos.
+function novelaGrid(rows){
+ const groups=new Map();
+ for(const row of rows){
+  const match=/^(.+?) • Capítulo (\d+)$/i.exec(row[2]);
+  if(!match)continue;
+  const name=match[1],number=Number(match[2]);
+  if(!groups.has(name))groups.set(name,new Map());
+  groups.get(name).set(number,row);
+ }
+ const series=Array.from(groups,([name,map])=>{
+  const episodes=[];
+  for(let n=1;map.has(n);n++)episodes.push(map.get(n));
+  return {name,episodes};
+ });
+ if(series.length!==15||series.some(s=>!s.episodes.length))return null;
+ const origin=Date.UTC(2026,11,22,3)/1000;
+ function day(index){
+  const base=origin+index*86400;
+  let cursor=base;
+  const shows=[];
+  function add(hour,i,d,replay){
+   const s=series[i],n=Math.max(0,d)%s.episodes.length,row=s.episodes[n];
+   const at=Math.max(cursor,base+hour*3600);
+   cursor=at+row[1];
+   shows.push({at,until:cursor,name:s.name,number:n+1,row,replay});
+  }
+  for(let k=0;k<4;k++)add(1+2*k,(((index-1)*4+k)%15+15)%15,index-1,true);
+  series.forEach((s,i)=>add(9+i,i,index,false));
+  return shows;
+ }
+ function pick(now,previous,advance,failed){
+  const d=Math.floor((now-origin)/86400);
+  const shows=[...day(d-1).slice(-1),...day(d),...day(d+1)];
+  const before=previous&&previous.show;
+  const current=shows.find(s=>s.at<=now&&s.until>now);
+  const finished=before&&(advance||failed||previous.board)&&before.at<=now;
+  const show=finished&&current&&current.at===before.at?null:current;
+  if(show){
+   const row=show.row;
+   const offset=advance&&before&&now-show.at<1800?0:Math.floor(now-show.at);
+   return {id:row[0],start:offset,title:(show.replay?'Reprise • ':'')+row[2],row,show};
+  }
+  const upcoming=shows.filter(s=>s.at>now);
+  return {board:true,show:finished?before:null,upcoming,until:upcoming[0].at,
+   title:failed?'Capítulo indisponível • Próximos horários':'Canal 20 • Próximos horários'};
+ }
+ return {day,pick,origin};
+}
+
+function clearBoard(){
+ const node=document.getElementById('novelaBoard');
+ if(node&&node.remove){clearInterval(node.repaint);node.remove()}
+}
+function showBoard(v,player,callback){
+ snow.stop();
+ player.stopVideo();
+ const board=document.createElement('canvas');
+ board.id='novelaBoard';board.width=960;board.height=540;
+ board.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:3;background:#101714;pointer-events:none';
+ document.getElementById('snow').parentNode.appendChild(board);
+ const ctx=board.getContext('2d');
+ const time=t=>new Date((t-10800)*1000).toISOString().slice(11,16);
+ function text(str,x,y,font,color,w){
+  ctx.fillStyle=color;ctx.font=font;ctx.fillText(str,x,y,w);
+ }
+ function render(){
+  const now=Date.now()/1000;
+  if(now>=v.until){clearBoard();callback();return}
+  ctx.fillStyle='#101714';ctx.fillRect(0,0,960,540);
+  const gold='#f1c78a',green='#91fc65',paper='#fff1d7';
+  text('20   NOVELAS',46,67,'bold 38px monospace',green,500);
+  text(time(now)+'   Brasília',657,65,'28px monospace',gold,260);
+  text(v.title,46,118,'bold 30px sans-serif',paper,850);
+  const rest=v.upcoming.slice(1,16),page=Math.floor(now/9)%Math.ceil(rest.length/5);
+  const lines=[v.upcoming[0],...rest.slice(page*5,page*5+5)];
+  lines.forEach((s,i)=>{
+   const y=177+i*57;
+   ctx.fillStyle=i?'#1b2722':'#f1c78a';ctx.fillRect(42,y-36,876,50);
+   text(time(s.at),58,y,'bold 29px monospace',i?green:'#15221b',110);
+   text((s.replay?'Reprise • ':'')+s.name,178,y,'28px sans-serif',i?paper:'#15221b',554);
+   text('Cap. '+s.number,756,y,'25px monospace',i?gold:'#15221b',146);
+  });
+  text('A seguir em destaque   •   Horários previstos',46,517,'22px sans-serif',gold,840);
+ }
+ board.repaint=setInterval(render,1000);render();
 }

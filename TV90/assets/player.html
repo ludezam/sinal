@@ -10,9 +10,10 @@ const {scheduler,mix}=createGuide(/*CATALOG*/,/*PICKS*/);
 let channel=/*CHANNEL*/, player, ready=false, timer, paused=false,started=false;
 const schedule=scheduler(window.localStorage,/*ZAP*/);let failures=0;
 function tune(i,skip=false,next=false){ if(i!==channel)failures=0;
- started=false;channel=i;paused=false;clearTimeout(timer);
+ clearBoard();started=false;channel=i;paused=false;clearTimeout(timer);
  if(!ready)return;
  const v=schedule.enter(channel,Math.floor(Date.now()/1000),skip,next);
+ if(v.board){showBoard(v,player,()=>tune(channel));return}
  snow.start();loadProgram(player,v);
 }
 function captionsOff(){
@@ -24,6 +25,7 @@ function captionsOff(){
 }
 function toggle(){
  if(!ready)return;
+ if(document.getElementById('novelaBoard')&&document.getElementById('novelaBoard').id)return;
  if(player.getPlayerState()===1){snow.stop();paused=true;clearTimeout(timer);player.pauseVideo()}
  else if(paused)tune(channel);
  else player.playVideo();
