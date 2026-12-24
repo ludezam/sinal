@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baixar Relógio da Catedral</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#151e25 url('catedral-panoramica.png') center/cover fixed;color:#f3ebdb;font:16px/1.5 Arial,sans-serif;display:grid;place-items:center;padding:20px}
+main{width:min(100%,440px);padding:clamp(22px,5vw,36px);border:1px solid #65717a;border-radius:16px;background:#202c34f5;box-shadow:0 16px 50px #10171c80}
+h1{font:normal clamp(26px,6vw,38px)/1.15 Georgia,serif;margin:0 0 12px}
+p{margin:0 0 20px;color:#cbd1d1}
+a,button{font:inherit;border-radius:7px}
+a.download{display:block;text-align:center;background:#ebc98f;color:#252116;padding:13px;font-weight:bold;text-decoration:none}
+.choices{display:flex;gap:8px;margin:18px 0}
+button{flex:1;padding:10px;color:#f3ebdb;background:transparent;border:1px solid #71808a;cursor:pointer}
+button[aria-pressed="true"]{border-color:#ebc98f;color:#ebc98f;background:#35434b}
+:focus-visible{outline:3px solid #ebc98f;outline-offset:3px}
+small{color:#bbc5c9}
+</style>
+</head>
+<body>
+<main>
+<h1>Relógio da Catedral</h1>
+<p id="description">Escolha a versão para baixar.</p>
+<a class="download" id="download" href="Relogio-Catedral-TV.apk" download>Baixar para TV</a>
+<div class="choices" aria-label="Versão do aplicativo">
+<button id="tv" type="button" aria-pressed="true">Android TV</button>
+<button id="mobile" type="button" aria-pressed="false">Celular</button>
+</div>
+<small>APK para Android 6 ou superior.</small>
+</main>
+<script>
+const versions = {
+  tv: {file:'Relogio-Catedral-TV.apk', label:'TV'},
+  mobile: {file:'Relogio-Catedral-Celular.apk', label:'celular'}
+};
+function selectVersion(device) {
+  const version = versions[device];
+  const link = document.getElementById('download');
+  link.href = version.file;
+  link.download = version.file;
+  link.textContent = 'Baixar para ' + version.label;
+  for (const name of Object.keys(versions)) {
+    document.getElementById(name).setAttribute('aria-pressed', String(name === device));
+  }
+}
+const agent = navigator.userAgent;
+const isTV = /Android TV|GoogleTV|Smart[- ]?TV|Leanback|AFT[A-Z0-9]+|BRAVIA|HbbTV/i.test(agent);
+const isMobile = /Android|iPhone|iPad|Mobile/i.test(agent);
+selectVersion(isTV ? 'tv' : isMobile ? 'mobile' : 'tv');
+document.getElementById('description').textContent = isTV || isMobile
+  ? 'Versão sugerida para este aparelho. Você pode escolher outra abaixo.'
+  : 'Escolha a versão para seu aparelho.';
+for (const name of Object.keys(versions)) {
+  document.getElementById(name).addEventListener('click', () => selectVersion(name));
+}
+</script>
+</body>
+</html>
