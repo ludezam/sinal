@@ -43,6 +43,7 @@ h2 { font-size: 1.15rem; margin: 24px 0 12px; }
 .pads button:nth-child(4n+4) { --pad: #177668; }
 .pads button:nth-child(n+9) { filter: hue-rotate(55deg); }
 .pads button.active { background: var(--gold); color: #24160b; }
+.pads button small { display: block; font: .75rem ui-monospace, monospace; margin-top: 3px; }
 kbd { font: .8rem ui-monospace, monospace; color: inherit; opacity: .75; margin-right: 4px; }
 .help, #status { font-size: .85rem; color: var(--muted); margin: 12px 0 0; }
 #status { color: var(--gold); }

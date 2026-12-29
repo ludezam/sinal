@@ -31,7 +31,7 @@ function setup() {
     return pad;
   });
   const param = () => ({
-    value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {},
+    value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {}, linearRampToValueAtTime() {},
     setTargetAtTime() {}
   });
   let sources = 0, tick, context;
@@ -88,8 +88,18 @@ test("transporte, drop, pads e volume respondem", async () => {
   assert.equal(t.elements.drop.textContent, "Preparar drop");
   const before = t.sources();
   for (const pad of t.pads) await pad.click();
-  assert.ok(t.sources() >= before + 16);
+  assert.ok(t.sources() >= before + 32);
   t.elements.volume.value = "20";
   t.elements.volume.input();
   assert.equal(t.elements.volumeValue.textContent, "20%");
+});
+
+test("cada frase toca e informa a nota exibida", async () => {
+  const t = setup();
+  const buttons = [...read("index.html").matchAll(/data-pad="(\d+)"[^>]*><kbd>[^<]+<\/kbd> ([^<]+) <small>([^<]+)<\/small>/g)];
+  assert.equal(buttons.length, 16);
+  for (const [, index, phrase, note] of buttons) {
+    await t.pads[Number(index)].click();
+    assert.equal(t.elements.status.textContent, phrase + " · nota " + note);
+  }
 });

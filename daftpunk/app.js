@@ -100,35 +100,107 @@
     lfo.start(time);
     lfo.stop(time + length + 0.01);
   }
-  // Parallel formant filters give the pads a synthesized, vowel-like sound.
-  const vowels = [
-    [800, 1150, 2900], [500, 1900, 2600], [300, 2300, 3000],
-    [500, 850, 2800], [350, 750, 2400]
+  // Original Portuguese phrases, with a fixed MIDI pitch and phonetic spelling.
+  // An asterisk lengthens a stressed vowel.
+  const phrases = [
+    ["Liga o som", 57, "l i* g a u s on*"],
+    ["Vem dançar", 60, "v en* d an s a* r"],
+    ["Bate o grave", 64, "b a* t i u g r a* v i"],
+    ["Luz neon", 67, "l u* z n e on*"],
+    ["Gira o disco", 64, "j i* r a u d j i* s k u"],
+    ["Sobe o tom", 62, "s O* b i u t on*"],
+    ["Pulso vivo", 57, "p u* l s u v i* v u"],
+    ["Noite elétrica", 60, "n O* i t i E l E* t r i k a"],
+    ["Ritmo digital", 64, "h i* t m u d j i j i t a* l"],
+    ["Frequência", 65, "f r e k w en* s i a"],
+    ["Fogo azul", 67, "f O* g u a z u* l"],
+    ["Sinal aberto", 64, "s i n a* l a b E* r t u"],
+    ["Voz de metal", 57, "v O* z d j i m e t a* l"],
+    ["Chama acesa", 60, "sh a* m a a s e* z a"],
+    ["Pista acesa", 62, "p i* s t a a s e* z a"],
+    ["Som no ar", 69, "s on* n u a* r"]
   ];
-  function robot(time, destination, index) {
-    const length = 0.28 + (index % 3) * 0.09;
+  const formants = {
+    a: [800, 1200, 2900], e: [500, 1900, 2600], E: [620, 1750, 2500],
+    i: [300, 2300, 3000], o: [450, 850, 2800], O: [560, 950, 2700],
+    u: [350, 750, 2400], on: [470, 950, 2500], en: [480, 1800, 2500],
+    an: [650, 1300, 2600], l: [350, 1100, 2700], r: [400, 1300, 1800],
+    m: [250, 1100, 2100], n: [270, 1700, 2400], w: [300, 800, 2400],
+    b: [300, 900, 2200], d: [300, 1700, 2500], g: [300, 1400, 2300],
+    v: [500, 1600, 3500], z: [500, 2200, 4000], j: [500, 2000, 3300],
+    s: [1500, 4500, 6500], sh: [1000, 2500, 4000], f: [900, 2200, 4500],
+    h: [800, 1900, 3100], p: [500, 1200, 2500], t: [1200, 3500, 5500],
+    k: [700, 1800, 3200]
+  };
+  const vowel = /^(a|e|E|i|o|O|u|on|en|an)$/;
+  const unvoiced = /^(s|sh|f|h|p|t|k)$/;
+  const noisy = /^(s|sh|f|h|p|t|k|v|z|j|b|d|g)$/;
+  const plosive = /^(p|t|k|b|d|g)$/;
+  function noteName(midi) {
+    return ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"][midi % 12] + (Math.floor(midi / 12) - 1);
+  }
+  function sing(time, destination, index) {
+    const [, midi, spelling] = phrases[index];
+    const sounds = spelling.split(" ").map(token => {
+      const stressed = token.endsWith("*");
+      const name = stressed ? token.slice(0, -1) : token;
+      const duration = vowel.test(name) ? (stressed ? 0.21 : 0.12)
+        : plosive.test(name) ? 0.065 : name === "r" ? 0.055 : 0.085;
+      return { name, duration };
+    });
     const carrier = audio.createOscillator();
     carrier.type = "sawtooth";
-    const pitch = [110, 123, 98, 147, 82, 165, 110, 73, 92, 196, 131, 220][index];
-    carrier.frequency.setValueAtTime(pitch * 1.12, time);
-    carrier.frequency.exponentialRampToValueAtTime(pitch, time + 0.07);
-    const voice = envelope(destination, time, 0.42, length);
-    const first = vowels[index % vowels.length];
-    const last = vowels[(index + 1 + Math.floor(index / 5)) % vowels.length];
+    carrier.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+    const voiced = audio.createGain(), air = audio.createGain();
+    const output = audio.createGain();
+    output.gain.value = 0.45;
+    output.connect(destination);
+    carrier.connect(voiced);
+    const breath = audio.createBufferSource();
+    breath.buffer = noise;
+    breath.loop = true;
+    breath.connect(air);
+    const bands = [];
     for (let band = 0; band < 3; band++) {
-      const formant = audio.createBiquadFilter();
-      formant.type = "bandpass";
-      formant.Q.value = 5 + band * 2;
-      formant.frequency.setValueAtTime(first[band], time);
-      formant.frequency.exponentialRampToValueAtTime(last[band], time + length * 0.75);
+      const filter = audio.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.Q.value = 5 + band * 2;
       const level = audio.createGain();
       level.gain.value = [1.8, 1.2, 0.65][band];
-      carrier.connect(formant);
-      formant.connect(level);
-      level.connect(voice);
+      voiced.connect(filter);
+      air.connect(filter);
+      filter.connect(level);
+      level.connect(output);
+      bands.push(filter);
     }
+    let cursor = time;
+    voiced.gain.setValueAtTime(0, time);
+    air.gain.setValueAtTime(0, time);
+    sounds.forEach(({ name, duration }, i) => {
+      const shape = formants[name];
+      const next = formants[sounds[i + 1]?.name] || shape;
+      bands.forEach((band, n) => {
+        band.frequency.setValueAtTime(shape[n], cursor);
+        band.frequency.exponentialRampToValueAtTime(next[n], cursor + duration);
+      });
+      const voiceLevel = unvoiced.test(name) ? 0 : vowel.test(name) ? 0.75 : 0.42;
+      const airLevel = noisy.test(name) ? (unvoiced.test(name) ? 0.55 : 0.12) : 0;
+      const attack = Math.min(0.012, duration / 4);
+      voiced.gain.setValueAtTime(0, cursor);
+      voiced.gain.linearRampToValueAtTime(voiceLevel, cursor + attack);
+      voiced.gain.setValueAtTime(voiceLevel, cursor + duration - attack);
+      voiced.gain.linearRampToValueAtTime(0, cursor + duration);
+      air.gain.setValueAtTime(0, cursor);
+      const burst = plosive.test(name) ? duration * 0.45 : attack;
+      air.gain.setValueAtTime(0, cursor + burst);
+      air.gain.linearRampToValueAtTime(airLevel, cursor + burst + attack);
+      air.gain.linearRampToValueAtTime(0, cursor + duration);
+      cursor += duration;
+    });
     carrier.start(time);
-    carrier.stop(time + length);
+    breath.start(time);
+    carrier.stop(cursor + 0.01);
+    breath.stop(cursor + 0.01);
   }
   function schedule() {
     if (!playing) return;
@@ -218,11 +290,10 @@
       init();
       await audio.resume();
       const time = audio.currentTime + 0.01;
-      if (index === 0) kick(time, master);
-      if (index === 1) percussion(time, master, false);
-      if (index === 2) percussion(time, master, true);
-      if (index === 3) bass(time, master, 41.2, 0.45);
-      if (index >= 4 && index < 16) robot(time, master, index - 4);
+      if (index >= 0 && index < phrases.length) {
+        sing(time, master, index);
+        status.textContent = phrases[index][0] + " · nota " + noteName(phrases[index][1]);
+      }
       const button = document.querySelector('[data-pad="' + index + '"]');
       button.classList.add("active");
       clearTimeout(button._flash);
