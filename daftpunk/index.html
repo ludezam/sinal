@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100e16">
+  <title>Daft Punk · Dubstep | Sinal</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="console">
+    <header class="top">
+      <a href="../index.html">← Sinal</a>
+      <span>Laboratório de áudio</span>
+    </header>
+    <section class="hero" aria-labelledby="title">
+      <div class="heading">
+        <p class="eyebrow">Sintetizador eletrônico</p>
+        <h1 id="title">Daft Punk</h1>
+        <p class="subtitle">Dubstep ao vivo</p>
+      </div>
+      <div class="scope">
+        <canvas id="visual" aria-label="Visualização do sinal de áudio"></canvas>
+        <div class="scope-caption"><span id="signal">Sinal em espera</span><span id="bar">Compasso 01</span></div>
+      </div>
+    </section>
+    <section class="deck" aria-label="Controles do sintetizador">
+      <div class="transport">
+        <button id="play" class="primary" type="button">▶ Tocar</button>
+        <button id="stop" type="button" disabled>■ Parar</button>
+        <button id="drop" type="button" aria-pressed="false">Preparar drop</button>
+      </div>
+      <h2>Jamming</h2>
+      <div class="pads" aria-label="Disparos manuais">
+        <button type="button" data-pad="0"><kbd>1</kbd> Kick</button>
+        <button type="button" data-pad="1"><kbd>2</kbd> Snare</button>
+        <button type="button" data-pad="2"><kbd>3</kbd> Hi-hat</button>
+        <button type="button" data-pad="3"><kbd>4</kbd> Bass</button>
+        <button type="button" data-pad="4"><kbd>Q</kbd> Robot A</button>
+        <button type="button" data-pad="5"><kbd>W</kbd> Robot E</button>
+        <button type="button" data-pad="6"><kbd>E</kbd> Robot I</button>
+        <button type="button" data-pad="7"><kbd>R</kbd> Robot O</button>
+        <button type="button" data-pad="8"><kbd>A</kbd> Sweep</button>
+        <button type="button" data-pad="9"><kbd>S</kbd> Glitch</button>
+        <button type="button" data-pad="10"><kbd>D</kbd> Pulse</button>
+        <button type="button" data-pad="11"><kbd>F</kbd> Drive</button>
+        <button type="button" data-pad="12"><kbd>Z</kbd> Low</button>
+        <button type="button" data-pad="13"><kbd>X</kbd> High</button>
+        <button type="button" data-pad="14"><kbd>C</kbd> Echo</button>
+        <button type="button" data-pad="15"><kbd>V</kbd> Spark</button>
+      </div>
+      <p class="help">Toque nos botões ou use as teclas indicadas. A base pode tocar junto.</p>
+      <div class="controls">
+        <label>Tempo <output id="tempoValue">140 BPM</output>
+          <input id="tempo" type="range" min="90" max="180" value="140">
+        </label>
+        <label>Modulação <output id="wobbleValue">50%</output>
+          <input id="wobble" type="range" min="0" max="100" value="50">
+        </label>
+        <label>Filtro <output id="filterValue">65%</output>
+          <input id="filter" type="range" min="0" max="100" value="65">
+        </label>
+        <label>Volume <output id="volumeValue">55%</output>
+          <input id="volume" type="range" min="0" max="100" value="55">
+        </label>
+      </div>
+      <p class="help">Espaço alterna a reprodução da base.</p>
+      <p id="status" role="status" aria-live="polite">Pronto para tocar.</p>
+    </section>
+  </main>
+</body>
+</html>
