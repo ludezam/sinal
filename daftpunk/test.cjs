@@ -18,7 +18,7 @@ function setup() {
       input() { listeners.input?.(); }
     };
   }
-  const ids = ["play", "stop", "drop", "status", "visual", "signal", "bar",
+  const ids = ["play", "stop", "drop", "demo", "status", "visual", "signal", "bar",
     "tempo", "wobble", "filter", "volume", "tempoValue", "wobbleValue", "filterValue", "volumeValue"];
   const elements = Object.fromEntries(ids.map(id => [id, element(id)]));
   Object.assign(elements.tempo, { value: "140" });
@@ -94,12 +94,24 @@ test("transporte, drop, pads e volume respondem", async () => {
   assert.equal(t.elements.volumeValue.textContent, "20%");
 });
 
-test("cada frase toca e informa a nota exibida", async () => {
+test("cada pad indica duas notas", async () => {
   const t = setup();
-  const buttons = [...read("index.html").matchAll(/data-pad="(\d+)"[^>]*><kbd>[^<]+<\/kbd> ([^<]+) <small>([^<]+)<\/small>/g)];
+  const buttons = [...read("index.html").matchAll(/data-pad="(\d+)"[^>]*><kbd>[^<]+<\/kbd> <strong>([^<]+)<\/strong> <small>([^<]+)<\/small>/g)];
   assert.equal(buttons.length, 16);
-  for (const [, index, phrase, note] of buttons) {
+  for (const [, index, first, second] of buttons) {
     await t.pads[Number(index)].click();
-    assert.equal(t.elements.status.textContent, phrase + " · nota " + note);
+    assert.equal(t.elements.status.textContent, "Notas " + first + " / " + second);
   }
+});
+
+test("a demonstração inicia e para com a base", async () => {
+  const t = setup();
+  await t.elements.demo.click();
+  assert.equal(t.elements.demo.textContent, "Desligar demonstração");
+  assert.equal(t.elements.status.textContent, "Reproduzindo.");
+  const before = t.sources();
+  for (let i = 0; i < 20; i++) t.advance();
+  assert.ok(t.sources() > before);
+  t.elements.stop.click();
+  assert.equal(t.elements.demo.textContent, "Ouvir demonstração");
 });

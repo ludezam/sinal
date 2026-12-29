@@ -4,7 +4,7 @@
   const controls = Object.fromEntries(["tempo", "wobble", "filter", "volume"].map(id => [id, $(id)]));
   const play = $("play"), stop = $("stop"), drop = $("drop"), status = $("status");
   const canvas = $("visual"), pen = canvas.getContext("2d");
-  let audio, master, analyser, noise, runBus, timer, playing = false;
+  let audio, master, analyser, noise, runBus, timer, playing = false, demo = false;
   let nextTime = 0, step = 0, dropPending = false, dropped = false;
   const notes = [41.2, 41.2, 49, 36.7, 41.2, 55, 49, 36.7];
   const beats = [
@@ -100,107 +100,45 @@
     lfo.start(time);
     lfo.stop(time + length + 0.01);
   }
-  // Original Portuguese phrases, with a fixed MIDI pitch and phonetic spelling.
-  // An asterisk lengthens a stressed vowel.
-  const phrases = [
-    ["Liga o som", 57, "l i* g a u s on*"],
-    ["Vem dançar", 60, "v en* d an s a* r"],
-    ["Bate o grave", 64, "b a* t i u g r a* v i"],
-    ["Luz neon", 67, "l u* z n e on*"],
-    ["Gira o disco", 64, "j i* r a u d j i* s k u"],
-    ["Sobe o tom", 62, "s O* b i u t on*"],
-    ["Pulso vivo", 57, "p u* l s u v i* v u"],
-    ["Noite elétrica", 60, "n O* i t i E l E* t r i k a"],
-    ["Ritmo digital", 64, "h i* t m u d j i j i t a* l"],
-    ["Frequência", 65, "f r e k w en* s i a"],
-    ["Fogo azul", 67, "f O* g u a z u* l"],
-    ["Sinal aberto", 64, "s i n a* l a b E* r t u"],
-    ["Voz de metal", 57, "v O* z d j i m e t a* l"],
-    ["Chama acesa", 60, "sh a* m a a s e* z a"],
-    ["Pista acesa", 62, "p i* s t a a s e* z a"],
-    ["Som no ar", 69, "s on* n u a* r"]
-  ];
-  const formants = {
-    a: [800, 1200, 2900], e: [500, 1900, 2600], E: [620, 1750, 2500],
-    i: [300, 2300, 3000], o: [450, 850, 2800], O: [560, 950, 2700],
-    u: [350, 750, 2400], on: [470, 950, 2500], en: [480, 1800, 2500],
-    an: [650, 1300, 2600], l: [350, 1100, 2700], r: [400, 1300, 1800],
-    m: [250, 1100, 2100], n: [270, 1700, 2400], w: [300, 800, 2400],
-    b: [300, 900, 2200], d: [300, 1700, 2500], g: [300, 1400, 2300],
-    v: [500, 1600, 3500], z: [500, 2200, 4000], j: [500, 2000, 3300],
-    s: [1500, 4500, 6500], sh: [1000, 2500, 4000], f: [900, 2200, 4500],
-    h: [800, 1900, 3100], p: [500, 1200, 2500], t: [1200, 3500, 5500],
-    k: [700, 1800, 3200]
-  };
-  const vowel = /^(a|e|E|i|o|O|u|on|en|an)$/;
-  const unvoiced = /^(s|sh|f|h|p|t|k)$/;
-  const noisy = /^(s|sh|f|h|p|t|k|v|z|j|b|d|g)$/;
-  const plosive = /^(p|t|k|b|d|g)$/;
+  // Chromatic roots, each followed by a perfect fifth.
   function noteName(midi) {
-    return ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"][midi % 12] + (Math.floor(midi / 12) - 1);
+    return ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"][midi % 12]
+      + (Math.floor(midi / 12) - 1);
   }
-  function sing(time, destination, index) {
-    const [, midi, spelling] = phrases[index];
-    const sounds = spelling.split(" ").map(token => {
-      const stressed = token.endsWith("*");
-      const name = stressed ? token.slice(0, -1) : token;
-      const duration = vowel.test(name) ? (stressed ? 0.21 : 0.12)
-        : plosive.test(name) ? 0.065 : name === "r" ? 0.055 : 0.085;
-      return { name, duration };
-    });
-    const carrier = audio.createOscillator();
-    carrier.type = "sawtooth";
-    carrier.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
-    const voiced = audio.createGain(), air = audio.createGain();
-    const output = audio.createGain();
-    output.gain.value = 0.45;
-    output.connect(destination);
-    carrier.connect(voiced);
-    const breath = audio.createBufferSource();
-    breath.buffer = noise;
-    breath.loop = true;
-    breath.connect(air);
-    const bands = [];
-    for (let band = 0; band < 3; band++) {
-      const filter = audio.createBiquadFilter();
-      filter.type = "bandpass";
-      filter.Q.value = 5 + band * 2;
-      const level = audio.createGain();
-      level.gain.value = [1.8, 1.2, 0.65][band];
-      voiced.connect(filter);
-      air.connect(filter);
-      filter.connect(level);
-      level.connect(output);
-      bands.push(filter);
+  function tone(time, destination, midi, length = 0.78) {
+    const frequency = 440 * Math.pow(2, (midi - 69) / 12);
+    const filter = audio.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.Q.value = 3;
+    filter.frequency.setValueAtTime(180 + Number(controls.filter.value) * 28, time);
+    const amp = audio.createGain();
+    amp.gain.setValueAtTime(0, time);
+    amp.gain.linearRampToValueAtTime(0.24, time + 0.02);
+    amp.gain.setValueAtTime(0.19, time + length * 0.8);
+    amp.gain.linearRampToValueAtTime(0, time + length);
+    filter.connect(amp);
+    amp.connect(destination);
+    for (const type of ["triangle", "sawtooth"]) {
+      const oscillator = audio.createOscillator();
+      oscillator.type = type;
+      oscillator.frequency.value = frequency;
+      oscillator.connect(filter);
+      oscillator.start(time);
+      oscillator.stop(time + length + 0.01);
     }
-    let cursor = time;
-    voiced.gain.setValueAtTime(0, time);
-    air.gain.setValueAtTime(0, time);
-    sounds.forEach(({ name, duration }, i) => {
-      const shape = formants[name];
-      const next = formants[sounds[i + 1]?.name] || shape;
-      bands.forEach((band, n) => {
-        band.frequency.setValueAtTime(shape[n], cursor);
-        band.frequency.exponentialRampToValueAtTime(next[n], cursor + duration);
-      });
-      const voiceLevel = unvoiced.test(name) ? 0 : vowel.test(name) ? 0.75 : 0.42;
-      const airLevel = noisy.test(name) ? (unvoiced.test(name) ? 0.55 : 0.12) : 0;
-      const attack = Math.min(0.012, duration / 4);
-      voiced.gain.setValueAtTime(0, cursor);
-      voiced.gain.linearRampToValueAtTime(voiceLevel, cursor + attack);
-      voiced.gain.setValueAtTime(voiceLevel, cursor + duration - attack);
-      voiced.gain.linearRampToValueAtTime(0, cursor + duration);
-      air.gain.setValueAtTime(0, cursor);
-      const burst = plosive.test(name) ? duration * 0.45 : attack;
-      air.gain.setValueAtTime(0, cursor + burst);
-      air.gain.linearRampToValueAtTime(airLevel, cursor + burst + attack);
-      air.gain.linearRampToValueAtTime(0, cursor + duration);
-      cursor += duration;
-    });
-    carrier.start(time);
-    breath.start(time);
-    carrier.stop(cursor + 0.01);
-    breath.stop(cursor + 0.01);
+  }
+  function pair(time, destination, index) {
+    const root = 57 + index;
+    tone(time, destination, root);
+    tone(time + 0.85, destination, root + 7);
+  }
+  // An original two-bar example, repeated over the drum and bass pattern.
+  const demoNotes = { 0: 57, 3: 64, 6: 67, 8: 62, 11: 65, 14: 60,
+    16: 57, 19: 60, 22: 64, 24: 67, 27: 62, 30: 59 };
+  function updateDemo() {
+    const button = $("demo");
+    button.setAttribute("aria-pressed", String(demo));
+    button.textContent = demo ? "Desligar demonstração" : "Ouvir demonstração";
   }
   function schedule() {
     if (!playing) return;
@@ -221,6 +159,9 @@
       if (pattern.bass.includes(position)) {
         const note = notes[(measure * 3 + position) % notes.length];
         bass(nextTime, runBus, note, duration * (dropped ? 1.75 : 1.35));
+      }
+      if (demo && demoNotes[step % 32] !== undefined) {
+        tone(nextTime, runBus, demoNotes[step % 32], duration * 2.4);
       }
       const displayBar = measure + 1;
       $("bar").textContent = "Compasso " + String(displayBar).padStart(2, "0");
@@ -271,10 +212,23 @@
     halt();
     step = 0;
     dropped = dropPending = false;
+    demo = false;
+    updateDemo();
     updateDrop();
     stop.disabled = true;
     $("bar").textContent = "Compasso 01";
     status.textContent = "Reprodução parada.";
+  });
+  $("demo").addEventListener("click", async () => {
+    demo = !demo;
+    updateDemo();
+    if (demo && !playing) {
+      await start();
+      if (!playing) {
+        demo = false;
+        updateDemo();
+      }
+    }
   });
   drop.addEventListener("click", () => {
     if (!playing) {
@@ -290,9 +244,9 @@
       init();
       await audio.resume();
       const time = audio.currentTime + 0.01;
-      if (index >= 0 && index < phrases.length) {
-        sing(time, master, index);
-        status.textContent = phrases[index][0] + " · nota " + noteName(phrases[index][1]);
+      if (index >= 0 && index < 16) {
+        pair(time, master, index);
+        status.textContent = "Notas " + noteName(57 + index) + " / " + noteName(64 + index);
       }
       const button = document.querySelector('[data-pad="' + index + '"]');
       button.classList.add("active");
