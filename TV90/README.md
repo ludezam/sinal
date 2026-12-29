@@ -1,4 +1,8 @@
-# TV Retrô LDZ · 0.9
+# TV Retrô LDZ · 1.0
+
+![Banner da TV Retrô LDZ](assets/banner-pwa.jpg)
+
+Os APKs e o PWA usam o novo ícone de TV com antena. O banner também aparece no menu web e na tela inicial da Android TV.
 
 [Assistir no navegador ou instalar o PWA](https://ludezam.github.io/sinal/TV90/)
 

@@ -145,6 +145,8 @@ async function main(){
  }
  function menu(){
   modal('TV Retrô LDZ');
+  const banner=add(body,'img');banner.className='menu-banner';
+  banner.src='assets/banner-pwa.jpg';banner.alt='TV Retrô LDZ em uma sala brasileira';
   function option(label,key,values,apply){
    const row=add(body,'label',label);row.className='row';
    const sel=add(row,'select');values.forEach((v,i)=>sel.add(new Option(v,i)));

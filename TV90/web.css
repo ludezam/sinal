@@ -45,6 +45,7 @@ select{max-width:100%}
 input{accent-color:var(--gold)}
 a{color:var(--gold)}
 p{line-height:1.5;color:#ddd7c9}
+.menu-banner{display:block;width:100%;height:auto;border-radius:12px;margin:4px 0 14px}
 [hidden]{display:none!important}
 .cinema #set,.cinema #glass{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto;border-radius:0!important;background:black}
 .cinema #set>canvas{display:none}
